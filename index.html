@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<title>Tim Berjuang v7</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getDatabase, ref, set, get, onValue } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+  const firebaseConfig = {
+    apiKey: "AIzaSyBUEOOMhthKYL1HxOr1bRQDPV-570edcPc",
+    authDomain: "timbersaw-2e812.firebaseapp.com",
+    databaseURL: "https://timberjuang-e140f-default-rtdb.firebaseio.com",
+    projectId: "timbersaw-2e812",
+    storageBucket: "timbersaw-2e812.firebasestorage.app",
+    messagingSenderId: "730824763792",
+    appId: "1:730824763792:web:3fb8a13051f6790f1ceb15",
+    measurementId: "G-EZXLSDRTR2"
+  };
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db  = getDatabase(app);
+    window._fb = { db, ref, set, get, onValue, ready: true };
+  } catch(e) {
+    console.warn('Firebase offline, pakai data lokal:', e.message);
+    window._fb = { ready: false };
+  }
+  window.dispatchEvent(new Event('fb-init'));
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --G:#1D9E75;--GL:#E1F5EE;--GD:#085041;--GM:#0F6E56;
+  --A:#BA7517;--AL:#FAEEDA;--AD:#412402;
+  --R:#A32D2D;--RL:#FCEBEB;
+  --B:#185FA5;--BL:#E6F1FB;--BD:#042C53;
+  --P:#534AB7;--PL:#EEEDFE;--PD:#26215C;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:#EEF2F7;display:flex;justify-content:center}
+
+.shell{width:100%;max-width:430px;height:100svh;display:flex;flex-direction:column;background:#fff;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.12)}
+@media(max-width:430px){.shell{max-width:100vw;box-shadow:none}}
+
+/* TOPBAR */
+.tb{background:linear-gradient(135deg,var(--G),#0A5C47);padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px;padding-left:16px;padding-right:16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.tb-info{flex:1;min-width:0}
+.tb-title{font-size:17px;font-weight:700;color:#fff}
+.tb-sub{font-size:11px;color:rgba(255,255,255,.6);margin-top:1px}
+.tb-av{width:36px;height:36px;min-width:36px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;cursor:pointer;border:1.5px solid rgba(255,255,255,.35)}
+.tb-av:active{opacity:.7}
+
+/* PAGE */
+.pg{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:80px}
+.pg::-webkit-scrollbar{display:none}
+
+/* NAVBAR */
+.nb{background:#fff;border-top:.5px solid rgba(0,0,0,.08);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);flex-shrink:0}
+.ni{display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:3px;cursor:pointer;border:none;background:none;font-family:var(--font);position:relative;outline:none}
+.ni:active{opacity:.6}
+.ni-ico{font-size:20px;opacity:.3;transition:opacity .2s}
+.ni-lbl{font-size:10px;color:#8A9BB0;font-weight:500}
+.ni.on .ni-ico{opacity:1}
+.ni.on .ni-lbl{color:var(--G);font-weight:700}
+.ni.on::after{content:'';position:absolute;top:0;left:22%;width:56%;height:2.5px;background:var(--G);border-radius:0 0 3px 3px}
+
+/* STITLE */
+.stitle{font-size:11px;font-weight:700;color:#8A9BB0;letter-spacing:.7px;padding:16px 14px 8px;text-transform:uppercase}
+
+/* AYAT */
+.ayat{background:linear-gradient(135deg,var(--G),#0A5C47);border-radius:14px;padding:11px 14px;margin:10px 14px 8px;color:#fff;position:relative;overflow:hidden}
+.ayat::before{content:'';position:absolute;top:-16px;right:-16px;width:80px;height:80px;background:rgba(255,255,255,.06);border-radius:50%}
+.ayat-tag{font-size:9px;font-weight:700;background:rgba(255,255,255,.18);color:rgba(255,255,255,.95);padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:5px}
+.ayat-ar{font-size:14px;text-align:right;line-height:1.7;font-weight:600;margin-bottom:4px}
+.ayat-id{font-size:11px;line-height:1.5;color:rgba(255,255,255,.88);margin-bottom:2px}
+.ayat-ref{font-size:10px;color:rgba(255,255,255,.5)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px 6px}
+.stat{background:#F7F9FC;border-radius:14px;padding:13px 12px;border:.5px solid rgba(0,0,0,.05)}
+.stat-val{font-size:27px;font-weight:700;color:#1A2332;line-height:1}
+.stat-lbl{font-size:12px;color:#5C6E84;margin-top:4px;font-weight:600}
+
+/* CARD */
+.card{background:#fff;border:.5px solid rgba(0,0,0,.07);border-radius:14px;padding:14px;margin:0 14px 10px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+
+/* ROW */
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:.5px solid rgba(0,0,0,.05);cursor:pointer;transition:background .12s;-webkit-user-select:none}
+.row:last-child{border-bottom:none}
+.row:active{background:#F5F7FA}
+.row-ico{width:40px;height:40px;min-width:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ico-g{background:var(--GL)} .ico-a{background:var(--AL)} .ico-b{background:var(--BL)} .ico-p{background:var(--PL)} .ico-r{background:var(--RL)}
+.row-body{flex:1;min-width:0}
+.row-title{font-size:14px;font-weight:600;color:#1A2332;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-sub{font-size:12px;color:#7A8A9C;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.row-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+
+/* BADGES */
+.badge{font-size:11px;padding:4px 9px;border-radius:20px;font-weight:700;white-space:nowrap;display:inline-block}
+.bg{background:var(--GL);color:var(--GD)} .ba{background:var(--AL);color:var(--AD)} .br{background:var(--RL);color:var(--R)} .bb{background:var(--BL);color:var(--BD)} .bp{background:var(--PL);color:var(--PD)}
+
+/* TAHAP BADGES */
+.t-T1{background:#E3F2FD;color:#0D47A1} .t-T2{background:#E8F5E9;color:#1B5E20} .t-T3{background:#FFF3E0;color:#E65100} .t-T4{background:#FCE4EC;color:#880E4F} .t-T5{background:#EDE7F6;color:#311B92} .t-Obs{background:#F3E5F5;color:#6A1B9A} .t-OK{background:#E1F5EE;color:#085041}
+
+/* AVATAR */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.av-s{width:30px;height:30px;min-width:30px;font-size:10px}
+.av-m{width:40px;height:40px;min-width:40px;font-size:13px}
+.av-l{width:46px;height:46px;min-width:46px;font-size:15px}
+.av0{background:#DCF5EC;color:#085041} .av1{background:#DBEEFF;color:#042C53} .av2{background:#EAE8FF;color:#26215C} .av3{background:#FFF0D1;color:#412402} .av4{background:#FFE8E8;color:#A32D2D} .av5{background:#E0F7FA;color:#006064} .av6{background:#F3E5F5;color:#4A148C} .av7{background:#FFF8E1;color:#F57F17}
+
+/* PBAR */
+.pbar{height:5px;background:#EEF1F5;border-radius:3px;overflow:hidden;margin-top:6px}
+.pfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--G),#2DC98D)}
+
+/* FAB — inline, tidak floating */
+.fab-bar{position:sticky;bottom:0;background:linear-gradient(to top,#fff 60%,transparent);padding:10px 14px 12px;display:flex;justify-content:flex-end;pointer-events:none}
+.fab{width:50px;height:50px;background:linear-gradient(135deg,var(--G),#0A5C47);border-radius:50%;border:none;color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,110,86,.3);pointer-events:all;transition:transform .15s,box-shadow .15s}
+.fab:active{transform:scale(.9);box-shadow:0 2px 8px rgba(15,110,86,.3)}
+
+/* BUTTONS */
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:14px 16px;border-radius:14px;font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;width:100%;border:none;transition:all .15s}
+.btn:active{opacity:.8;transform:scale(.98)}
+.btn+.btn{margin-top:8px}
+.btn-p{background:linear-gradient(135deg,var(--G),#0A5C47);color:#fff;box-shadow:0 2px 8px rgba(29,158,117,.2)}
+.btn-o{background:#F4F7FA;color:#1A2332}
+.btn-d{background:var(--RL);color:var(--R)}
+.btn-wa{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff}
+.btn-ghost{background:none;border:.5px solid rgba(0,0,0,.14);color:#5C6E84;font-size:13px;padding:7px 12px;border-radius:9px;font-family:var(--font);cursor:pointer;font-weight:600}
+.btn-ghost:active{background:#F0F4F8}
+.btn-sm{padding:9px 14px;font-size:13px;border-radius:10px}
+
+/* FORMS */
+.flabel{font-size:13px;color:#5C6E84;display:block;margin:14px 0 6px;font-weight:700}
+input[type=text],input[type=date],input[type=password],textarea,select{width:100%;padding:13px 14px;border:1.5px solid #E4EAF0;border-radius:12px;font-size:14px;font-family:var(--font);background:#fff;color:#1A2332;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;font-weight:500}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235C6E84' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+input:focus,textarea:focus,select:focus{border-color:var(--G);box-shadow:0 0 0 3px rgba(29,158,117,.1)}
+textarea{resize:vertical;min-height:82px;line-height:1.65}
+
+/* CHECKBOX */
+.chk-row{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:.5px solid rgba(0,0,0,.06)}
+.chk-row:last-child{border-bottom:none}
+.chkbox{width:24px;height:24px;min-width:24px;border-radius:7px;border:2px solid #D0D9E4;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;margin-top:1px;transition:all .15s}
+.chkbox.on{background:var(--G);border-color:var(--G)}
+.chkbox.on::after{content:'✓';color:#fff;font-size:14px;font-weight:700}
+
+/* CAL */
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;font-size:16px;font-weight:700;color:#1A2332}
+.cal-nav{background:none;border:none;font-size:20px;color:#7A8A9C;cursor:pointer;padding:4px 10px;border-radius:10px;font-family:var(--font)}
+.cal-nav:active{background:#F0F4F8}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 14px 10px}
+.cal-dow{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#8A9BB0}
+.cday{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:13px;cursor:pointer;color:#5C6E84;font-weight:500;transition:background .1s}
+.cday:active{opacity:.6}
+.cday.today{background:var(--G);color:#fff;font-weight:700}
+.cday.ev-done{background:var(--GL);color:var(--GD);font-weight:700}
+.cday.ev-plan{background:var(--AL);color:var(--AD);font-weight:700}
+.cal-legend{display:flex;gap:14px;padding:0 14px 10px}
+.cal-leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#7A8A9C;font-weight:500}
+.cal-leg-dot{width:9px;height:9px;border-radius:50%}
+
+/* MODAL */
+#mr{display:none;position:fixed;inset:0;z-index:400}
+.ov{position:fixed;inset:0;background:rgba(10,20,30,.52);z-index:400;display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:430px;left:50%;transform:translateX(-50%);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+@media(max-width:430px){.ov{left:0;transform:none;max-width:100vw}}
+.mbox{background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;animation:slideUp .26s cubic-bezier(.32,.72,0,1)}
+.mbox::-webkit-scrollbar{display:none}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mhdl{width:40px;height:4px;background:#DDE3EA;border-radius:2px;margin:0 auto 18px}
+.mtitle{font-size:19px;font-weight:700;color:#1A2332}
+.msub{font-size:13px;color:#7A8A9C;margin-top:4px;font-weight:500}
+.msep{height:1px;background:#F0F4F8;margin:14px 0}
+
+/* IROW */
+.irow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:.5px solid rgba(0,0,0,.05)}
+.irow:last-child{border-bottom:none}
+.ikey{font-size:13px;color:#7A8A9C;font-weight:500}
+.ival{font-size:13px;color:#1A2332;font-weight:600;text-align:right;max-width:65%;word-break:break-word}
+
+/* PROW */
+.prow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:.5px solid rgba(0,0,0,.05)}
+.prow:last-child{border-bottom:none}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 24px;color:#8A9BB0;font-size:13px;line-height:1.9;font-weight:500}
+
+/* TAG ROW */
+.tag-row{display:flex;gap:7px;flex-wrap:wrap;margin:0 14px 10px}
+.tag{font-size:12px;font-weight:600;padding:6px 13px;border-radius:20px;background:#F4F7FA;color:#7A8A9C;cursor:pointer;border:none;font-family:var(--font);transition:all .15s}
+.tag.on{background:var(--G);color:#fff}
+
+/* ADMIN REKAP TAB */
+.rtab-row{display:flex;gap:7px;padding:10px 14px 4px;overflow-x:auto}
+.rtab-row::-webkit-scrollbar{display:none}
+.rtab{font-size:12px;font-weight:700;padding:7px 13px;border-radius:22px;background:#F4F7FA;color:#7A8A9C;cursor:pointer;border:none;font-family:var(--font);white-space:nowrap;transition:all .15s}
+.rtab.on{background:var(--G);color:#fff}
+
+/* REKAP CARD */
+.rk-card{background:#F7F9FC;border-radius:12px;padding:11px 13px;margin:0 14px 8px;border:.5px solid rgba(0,0,0,.05);cursor:pointer;transition:background .12s}
+.rk-card:active{background:#EEF1F5}
+.rk-title{font-size:14px;font-weight:700;color:#1A2332}
+.rk-sub{font-size:12px;color:#7A8A9C;margin-top:3px;font-weight:500}
+
+/* LOGIN */
+.login{padding:0 22px;height:100svh;display:flex;flex-direction:column;justify-content:center;background:#fff;position:relative;overflow:hidden}
+.login::before{content:'';position:absolute;top:-60px;right:-60px;width:260px;height:260px;background:radial-gradient(circle,rgba(29,158,117,.08),transparent 70%);border-radius:50%;pointer-events:none}
+.login::after{content:'';position:absolute;bottom:-40px;left:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(29,158,117,.06),transparent 70%);border-radius:50%;pointer-events:none}
+.login-wrap{position:relative;z-index:1}
+.login-ic{width:72px;height:72px;background:linear-gradient(135deg,var(--G),#0A5C47);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 16px;box-shadow:0 6px 20px rgba(29,158,117,.28)}
+
+/* CK LIST */
+.ck-item{background:#F7F9FC;border-radius:12px;padding:11px 13px;margin-bottom:8px;border:.5px solid rgba(0,0,0,.06)}
+.ck-item-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ck-grouping{background:linear-gradient(135deg,var(--G),#0A5C47);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.2px}
+
+/* TAHAP INFO */
+.tahap-info{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* ANGGOTA CARD (koordinator & admin) */
+.ang-card{border:.5px solid rgba(0,0,0,.07);border-radius:14px;padding:14px;margin:0 14px 10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ang-card-hdr{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.ang-ck-wrap{margin-top:8px}
+
+/* REKAP BULANAN */
+.rekap-month-card{background:linear-gradient(135deg,#1A2332,#243347);border-radius:16px;padding:14px 16px;margin:10px 14px 8px;color:#fff;position:relative;overflow:hidden}
+.rekap-month-card::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:rgba(29,158,117,.15);border-radius:50%}
+.rekap-pct{font-size:32px;font-weight:700;color:#2DC98D;line-height:1}
+.rekap-label{font-size:11px;color:rgba(255,255,255,.5);font-weight:600;margin-top:2px}
+.rekap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rekap-item{background:rgba(255,255,255,.07);border-radius:10px;padding:9px 8px;text-align:center}
+.rekap-item-val{font-size:18px;font-weight:700;color:#fff}
+.rekap-item-lbl{font-size:10px;color:rgba(255,255,255,.5);font-weight:600;margin-top:2px}
+.reset-badge{background:rgba(29,158,117,.2);color:#2DC98D;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;display:inline-block;margin-top:8px}
+
+/* TOP PERFORMA */
+.top-card{background:#fff;border:.5px solid rgba(0,0,0,.07);border-radius:14px;overflow:hidden;margin:0 14px 10px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.top-hdr{background:linear-gradient(135deg,#f0a500,#c47a00);padding:10px 14px;display:flex;align-items:center;gap:8px}
+.top-hdr-title{font-size:13px;font-weight:700;color:#fff}
+.top-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:.5px solid rgba(0,0,0,.05)}
+.top-row:last-child{border-bottom:none}
+.top-rank{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rank-1{background:#FFD700;color:#7A5000}
+.rank-2{background:#C0C0C0;color:#444}
+.rank-3{background:#CD7F32;color:#5C2800}
+.rank-n{background:#F0F4F8;color:#7A8A9C}
+
+/* CK MULTI-SELECT */
+.ck-multi-wrap{background:#F7F9FC;border-radius:12px;padding:10px;border:1.5px solid #E4EAF0;max-height:180px;overflow-y:auto}
+.ck-multi-item{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:.5px solid rgba(0,0,0,.05);cursor:pointer}
+.ck-multi-item:last-child{border-bottom:none}
+.ck-multi-item:active{background:#EEF2F7;border-radius:8px}
+.grouping-effect{background:linear-gradient(135deg,var(--GL),#d0f0e5);border:1.5px solid var(--G);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:12px;color:var(--GD);font-weight:700;display:none;align-items:center;gap:8px}
+.grouping-effect.show{display:flex}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+
+<!-- LOGIN -->
+<div id="pg-login" class="login">
+  <div class="login-wrap">
+    <div style="text-align:center;margin-bottom:34px">
+      <div class="login-ic">🌿</div>
+      <div style="font-size:24px;font-weight:700;color:#1A2332">Tim Berjuang</div>
+      <div style="font-size:13px;color:#8A9BB0;margin-top:5px;font-weight:500">Sistem Koordinasi Tim</div>
+    </div>
+    <span class="flabel" style="margin-top:0">Username</span>
+    <input id="lu" type="text" placeholder="Masukkan username" autocomplete="username" autocapitalize="none"/>
+    <span class="flabel">Password</span>
+    <input id="lp" type="password" placeholder="Masukkan password" autocomplete="current-password"/>
+    <button class="btn btn-p" style="margin-top:22px" onclick="doLogin()">Masuk</button>
+    <div id="lerr" style="color:var(--R);font-size:13px;text-align:center;margin-top:10px;display:none;font-weight:600">Username atau password salah.</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="pg-main" style="display:none;flex-direction:column;flex:1;height:100svh">
+  <div class="tb">
+    <div class="tb-info">
+      <div class="tb-title" id="tb-t">Beranda</div>
+      <div class="tb-sub" id="tb-s"></div>
+    </div>
+    <div class="tb-av" id="tb-av" onclick="showLogoutM()">?</div>
+  </div>
+  <div class="pg" id="pg"></div>
+  <div class="nb">
+    <button class="ni on" id="n-home" onclick="go('home')"><span class="ni-ico">🏠</span><span class="ni-lbl">Home</span></button>
+    <button class="ni" id="n-rakor" onclick="go('rakor')"><span class="ni-ico">📋</span><span class="ni-lbl">Rakor</span></button>
+    <button class="ni" id="n-kunjungan" onclick="go('kunjungan')"><span class="ni-ico">🤝</span><span class="ni-lbl">Kunjungan</span></button>
+    <button class="ni" id="n-kondisi" onclick="go('kondisi')"><span class="ni-ico">👥</span><span class="ni-lbl">Tim</span></button>
+  </div>
+</div>
+<div id="mr"></div>
+</div>
+
+<script>
+/* ====================================================
+   KONSTANTA
+   ==================================================== */
+let ACC={
+  admin1:{pass:'admin123',role:'admin',name:'Admin Satu',init:'A1'},
+  admin2:{pass:'admin456',role:'admin',name:'Admin Dua',init:'A2'},
+  koord1:{pass:'pass123',role:'koord',name:'Ahmad Fauzi',init:'AF'},
+  koord2:{pass:'pass123',role:'koord',name:'Budi Santoso',init:'BS'},
+  koord3:{pass:'pass123',role:'koord',name:'Citra Dewi',init:'CD'},
+  koord4:{pass:'pass123',role:'koord',name:'Deni Pratama',init:'DP'},
+  koord5:{pass:'pass123',role:'koord',name:'Eka Putri',init:'EP'},
+  koord6:{pass:'pass123',role:'koord',name:'Fajri Hasan',init:'FH'},
+  koord7:{pass:'pass123',role:'koord',name:'Gita Sari',init:'GS'},
+  koord8:{pass:'pass123',role:'koord',name:'Hendra Wijaya',init:'HW'},
+};
+let KS=['koord1','koord2','koord3','koord4','koord5','koord6','koord7','koord8'];
+const AVC=['av0','av1','av2','av3','av4','av5','av6','av7'];
+const TAHAPAN=['T1','T2','T3','T4','T5','Obs','OK'];
+const TAHAP_DESC={T1:'Perkenalan awal',T2:'Mulai tertarik',T3:'Diskusi mendalam',T4:'Hampir closing',T5:'Proses bergabung',Obs:'Observasi',OK:'Sudah bergabung'};
+const AYAT=[
+  {ar:'إِنَّ مَعَ الْعُسْرِ يُسْرًا',id:'Sesungguhnya bersama kesulitan ada kemudahan.',ref:'QS. Al-Insyirah: 6'},
+  {ar:'وَلَا تَهِنُوا وَلَا تَحْزَنُوا',id:'Janganlah bersikap lemah dan janganlah bersedih hati.',ref:'QS. Ali Imran: 139'},
+  {ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا',id:'Maka sesungguhnya bersama kesulitan itu ada kemudahan.',ref:'QS. Al-Insyirah: 5'},
+  {ar:'وَاصْبِرْ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',id:'Dan bersabarlah, sesungguhnya Allah beserta orang-orang yang sabar.',ref:'QS. Al-Anfal: 46'},
+  {ar:'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ',id:'Barangsiapa bertawakal kepada Allah, niscaya Allah akan mencukupkan keperluannya.',ref:'QS. At-Talaq: 3'},
+];
+
+/* ====================================================
+   DATABASE
+   ==================================================== */
+// Struktur anggota baru: tiap anggota punya array `ck` (list CK)
+// Setiap CK: {id, nama, tahap, lastVisit}
+let DB={
+  accounts:{}, /* override akun koordinator: {koord1:{pass,name,init}, ...} */
+  monthlyPoin:{}, /* {YYYY-MM: {koord1:{rakor,kunj,total}, anggota_ID:{hadirCount,total}}} */
+  anggota:{
+    koord1:[{id:101,nama:'Rudi Hartono',catatan:'',ck:[{id:1001,nama:'Bu Sinta Dewi',tahap:'T1',lastVisit:'2026-04-05'}]}],
+    koord2:[{id:102,nama:'Lina Marlina',catatan:'Aktif',ck:[{id:1002,nama:'Pak Dodi Susanto',tahap:'T2',lastVisit:'2026-04-08'}]}],
+    koord3:[{id:103,nama:'Ari Wibowo',catatan:'',ck:[{id:1003,nama:'Bu Nia Rahayu',tahap:'T3',lastVisit:'2026-04-11'},{id:1004,nama:'Pak Bimo',tahap:'T1',lastVisit:'2026-04-09'},{id:1005,nama:'Ibu Rena',tahap:'T2',lastVisit:'2026-04-07'},{id:1006,nama:'Pak Hadi',tahap:'Obs',lastVisit:'2026-04-03'}]}],
+    koord4:[],koord5:[],koord6:[],koord7:[],koord8:[],
+  },
+  rakor:[
+    {id:1,pembuatUser:'koord1',tanggal:'2026-04-20',status:'rencana',tempat:'Aula Utama',waktu:'',jam:'09.00',topik:'Evaluasi mingguan dan target bulan Mei',kehadiran:{},keterangan:{}},
+    {id:2,pembuatUser:'admin1',tanggal:'2026-04-15',status:'rencana',tempat:'',waktu:'',jam:'',topik:'',kehadiran:{},keterangan:{}},
+    {id:3,pembuatUser:'admin1',tanggal:'2026-03-20',status:'selesai',tempat:'Kantor Pusat',waktu:'Pagi',jam:'09.00',topik:'Evaluasi kunjungan Maret & strategi April',
+     kehadiran:{koord1:true,koord2:true,koord3:true,koord4:false,koord5:true,koord6:true,koord7:false,koord8:true},
+     keterangan:{koord4:'Sakit',koord7:'Urusan keluarga'}},
+  ],
+  kunjungan:[
+    {id:1,koordUser:'koord1',ckName:'Pak Benny Wahyu',tanggal:'2026-04-14',tempat:'Warung Kopi Joglo',waktu:'Sore',dibahas:'Perkenalan dan sharing pengalaman',status:'rencana'},
+    {id:2,koordUser:'koord2',ckName:'Ibu Ratna Sari',tanggal:'2026-04-10',tempat:'Rumah CK',waktu:'Pagi',dibahas:'Lanjutan diskusi peluang bergabung',status:'selesai'},
+    {id:3,koordUser:'koord3',ckName:'Mas Dicky Permana',tanggal:'2026-04-08',tempat:'Cafe Milenial',waktu:'Malam',dibahas:'Perkenalan awal dan membangun kepercayaan',status:'selesai'},
+  ],
+};
+
+let CU=null,cPage='home',cMonth=new Date().getMonth(),cYear=new Date().getFullYear(),cFilter='semua',cAdminTab='anggota';
+
+/* ====================================================
+   MONTHLY RECAP SYSTEM
+   ==================================================== */
+function getCurrentMonthKey(){
+  const n=new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;
+}
+function getMonthlyPoin(username){
+  const mk=getCurrentMonthKey();
+  if(!DB.monthlyPoin)DB.monthlyPoin={};
+  if(!DB.monthlyPoin[mk])DB.monthlyPoin[mk]={};
+  const entry=DB.monthlyPoin[mk][username]||{rakor:0,kunj:0,hadirCount:0};
+  return entry;
+}
+function recalcMonthlyPoin(){
+  /* Recalculate based on current month's completed data */
+  const mk=getCurrentMonthKey();
+  const [yr,mo]=mk.split('-').map(Number);
+  if(!DB.monthlyPoin)DB.monthlyPoin={};
+  DB.monthlyPoin[mk]={};
+  /* Koordinator poin */
+  KS.forEach(ku=>{
+    const rakor=DB.rakor.filter(r=>{
+      if(r.status!=='selesai')return false;
+      const d=new Date(r.tanggal);
+      return d.getFullYear()===yr&&d.getMonth()===mo-1&&r.kehadiran[ku];
+    }).length;
+    const kunj=DB.kunjungan.filter(k=>{
+      if(k.status!=='selesai')return false;
+      const d=new Date(k.tanggal);
+      return d.getFullYear()===yr&&d.getMonth()===mo-1&&k.koordUser===ku;
+    }).length;
+    DB.monthlyPoin[mk][ku]={rakor,kunj,total:rakor+kunj};
+  });
+  /* Anggota poin: dari kehadiran rakor */
+  KS.forEach(ku=>{
+    (DB.anggota[ku]||[]).forEach(m=>{
+      const hadirCount=DB.rakor.filter(r=>{
+        if(r.status!=='selesai')return false;
+        const d=new Date(r.tanggal);
+        return d.getFullYear()===yr&&d.getMonth()===mo-1&&r.kehadiran[`anggota_${m.id}`];
+      }).length;
+      DB.monthlyPoin[mk][`anggota_${m.id}`]={hadirCount,total:hadirCount};
+    });
+  });
+}
+
+/* ====================================================
+   FIREBASE + LOCALSTORAGE PERSISTENCE
+   ---- PERBAIKAN SINKRONISASI LINTAS DEVICE ----
+   Firebase = sumber kebenaran utama (semua device)
+   localStorage = cache offline sementara
+   ==================================================== */
+const LS_KEY='timberjuang_db_v1';
+const LS_SESSION='timberjuang_session_v1';
+let _userEditing=false;
+let _fbListenerActive=false;
+let _appReady=false; /* true setelah Firebase pertama kali merespons */
+
+document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))_userEditing=true;});
+document.addEventListener('focusout',e=>{if(e.target.matches('input,textarea,select'))setTimeout(()=>{_userEditing=false;},300);});
+
+/* Tampilkan indikator sync di topbar */
+function showSyncStatus(status){
+  /* status: 'syncing' | 'ok' | 'offline' */
+  let el=document.getElementById('sync-dot');
+  if(!el){
+    el=document.createElement('span');
+    el.id='sync-dot';
+    el.style.cssText='width:7px;height:7px;border-radius:50%;display:inline-block;margin-left:6px;flex-shrink:0;transition:background .4s';
+    const sub=document.getElementById('tb-s');
+    if(sub)sub.parentNode.insertBefore(el,sub.nextSibling);
+  }
+  if(status==='ok')el.style.background='#2DC98D';
+  else if(status==='syncing')el.style.background='#f0a500';
+  else el.style.background='#A32D2D';
+}
+
+function saveDB(){
+  /* Selalu simpan ke Firebase dulu (sumber kebenaran) */
+  if(window._fb&&window._fb.ready){
+    showSyncStatus('syncing');
+    try{
+      const{db,ref,set}=window._fb;
+      set(ref(db,'db'),DB)
+        .then(()=>showSyncStatus('ok'))
+        .catch(()=>showSyncStatus('offline'));
+    }catch(e){showSyncStatus('offline');}
+  }
+  /* localStorage hanya sebagai fallback offline */
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){}
+}
+
+function _applyData(d){
+  if(d.accounts){DB.accounts=d.accounts;applyAccounts();}
+  if(d.anggota)DB.anggota=d.anggota;
+  if(d.monthlyPoin)DB.monthlyPoin=d.monthlyPoin;
+  if(d.rakor)DB.rakor=Array.isArray(d.rakor)?d.rakor:Object.values(d.rakor);
+  if(d.kunjungan)DB.kunjungan=Array.isArray(d.kunjungan)?d.kunjungan:Object.values(d.kunjungan);
+}
+
+function applyRemoteData(d){
+  _applyData(d);
+  /* Update cache lokal */
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){}
+  /* Update info akun yang sedang login */
+  if(CU){
+    /* Refresh dari ACC (yang sudah diperbarui oleh applyAccounts) */
+    const upd=ACC[CU.username]||DB.accounts[CU.username];
+    if(upd){
+      CU={...CU,...upd,username:CU.username};
+      try{localStorage.setItem(LS_SESSION,JSON.stringify(CU));}catch(e){}
+      const el=document.getElementById('tb-av');if(el)el.textContent=CU.init;
+    }
+  }
+  showSyncStatus('ok');
+  /* Refresh UI — tidak perlu cek _userEditing untuk update dari device lain */
+  if(CU&&cPage){
+    if(!_userEditing)go(cPage,true);
+  }else if(!_appReady){
+    /* Belum login — coba restore session dengan data terbaru */
+    _appReady=true;
+    restoreSession();
+  }
+}
+
+function loadFromLocalStorage(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw)return false;
+    const d=JSON.parse(raw);
+    _applyData(d);
+    return true;
+  }catch(e){return false;}
+}
+
+function restoreSession(){
+  try{
+    const raw=localStorage.getItem(LS_SESSION);
+    if(!raw)return false;
+    const cu=JSON.parse(raw);
+    if(!cu||!cu.username)return false;
+    /* Gunakan data ACC terbaru jika sudah diupdate dari Firebase,
+       atau fallback ke data session yang tersimpan */
+    const a=ACC[cu.username]||cu;
+    if(!a||!a.role)return false;
+    CU={...a,username:cu.username};
+    /* Simpan ulang session dengan data terbaru */
+    try{localStorage.setItem(LS_SESSION,JSON.stringify(CU));}catch(e){}
+    document.getElementById('pg-login').style.display='none';
+    const m=document.getElementById('pg-main');m.style.display='flex';
+    document.getElementById('tb-av').textContent=CU.init;
+    const now=new Date();
+    document.getElementById('tb-s').textContent=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    go('home');
+    return true;
+  }catch(e){return false;}
+}
+
+/* Terapkan DB.accounts ke ACC dan KS */
+function applyAccounts(){
+  /* --- Langkah 1: Hapus dulu koordinator yang di-_deleted ---
+     Firebase bisa menyimpan array sebagai object {"0":"koord1",...}
+     jadi kita normalisasi dulu ke array */
+  let deletedList=[];
+  if(DB.accounts._deleted){
+    if(Array.isArray(DB.accounts._deleted)){
+      deletedList=DB.accounts._deleted;
+    }else{
+      /* Firebase mengubah array jadi object — normalisasi kembali */
+      deletedList=Object.values(DB.accounts._deleted);
+      DB.accounts._deleted=deletedList;
+    }
+  }
+  deletedList.forEach(k=>{
+    const idx=KS.indexOf(k);
+    if(idx>-1)KS.splice(idx,1);
+    delete ACC[k]; /* hapus dari ACC termasuk yang hardcoded */
+  });
+
+  /* --- Langkah 2: Terapkan akun dari DB.accounts --- */
+  const savedAccounts=Object.keys(DB.accounts).filter(k=>k!=='_deleted'&&DB.accounts[k]&&DB.accounts[k].role);
+  savedAccounts.forEach(k=>{
+    if(DB.accounts[k].role==='koord'){
+      ACC[k]={...DB.accounts[k]};
+      if(!KS.includes(k))KS.push(k);
+    }else if(DB.accounts[k].role==='admin'){
+      if(ACC[k])ACC[k]={...ACC[k],...DB.accounts[k]};
+    }
+  });
+}
+
+/* ---- INISIALISASI ----
+   Urutan: localStorage (tampil cepat) → Firebase listener (live update)
+   Firebase SELALU menimpa localStorage saat ada data baru.
+   Jika Firebase kosong tapi ada data lokal, upload ke Firebase agar semua device sinkron. */
+const _hadLocalData = loadFromLocalStorage(); /* tampil cepat dari cache */
+
+window.addEventListener('fb-init',()=>{
+  if(window._fb&&window._fb.ready){
+    try{
+      const{db,ref,onValue,set}=window._fb;
+      _fbListenerActive=true;
+      showSyncStatus('syncing');
+      onValue(ref(db,'db'),snap=>{
+        if(snap.exists()){
+          applyRemoteData(snap.val()); /* Firebase selalu jadi sumber kebenaran */
+        }else{
+          /* Firebase kosong — jika ada data lokal, upload ke Firebase agar sinkron */
+          if(_hadLocalData){
+            showSyncStatus('syncing');
+            set(ref(db,'db'),DB)
+              .then(()=>showSyncStatus('ok'))
+              .catch(()=>showSyncStatus('offline'));
+          }else{
+            showSyncStatus('ok');
+          }
+          if(!_appReady){_appReady=true;restoreSession();}
+        }
+      },err=>{
+        showSyncStatus('offline');
+        if(!_appReady){_appReady=true;restoreSession();}
+      });
+    }catch(e){
+      showSyncStatus('offline');
+      if(!_appReady){_appReady=true;restoreSession();}
+    }
+  }else{
+    /* Firebase tidak tersedia — fallback ke localStorage */
+    showSyncStatus('offline');
+    if(!_appReady){_appReady=true;restoreSession();}
+  }
+});
+
+/* Jika fb-init sudah terlewat (race condition), langsung restore */
+setTimeout(()=>{
+  if(!_appReady&&!_fbListenerActive){
+    _appReady=true;
+    restoreSession();
+  }
+},3000);
+
+/* ====================================================
+   AUTH
+   ==================================================== */
+function doLogin(){
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value;
+  const a=ACC[u];
+  if(a&&a.pass===p){
+    CU={...a,username:u};
+    try{localStorage.setItem(LS_SESSION,JSON.stringify(CU));}catch(e){}
+    document.getElementById('pg-login').style.display='none';
+    const m=document.getElementById('pg-main');m.style.display='flex';
+    document.getElementById('tb-av').textContent=a.init;
+    const now=new Date();
+    document.getElementById('tb-s').textContent=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    go('home');
+  }else{document.getElementById('lerr').style.display='block';}
+}
+document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function showLogoutM(){
+  const isAdmin=CU.role==='admin';
+  modal(`<div class="mhdl"></div>
+  <div style="display:flex;align-items:center;gap:13px;margin-bottom:18px">
+    <div class="av av-l ${AVC[isAdmin?0:KS.indexOf(CU.username)%8]}">${CU.init}</div>
+    <div><div class="mtitle">${CU.name}</div><div class="msub">${isAdmin?'Administrator':'Koordinator Tim'}</div></div>
+  </div>
+  <div style="background:#F7F9FC;border-radius:12px;padding:10px 13px;margin-bottom:14px">
+    <div class="irow"><span class="ikey">Username</span><span class="ival">${CU.username}</span></div>
+    <div class="irow"><span class="ikey">Role</span><span class="ival">${isAdmin?'Admin':'Koordinator'}</span></div>
+  </div>
+  <button class="btn btn-o" onclick="showSettingAkun()">⚙️ Pengaturan Akun</button>
+  <button class="btn btn-d" style="margin-top:8px" onclick="doLogout()">Keluar dari akun</button>
+  <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Batal</button>`);
+}
+window.showSettingAkun=()=>{
+  closeM();
+  setTimeout(()=>{
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Pengaturan Akun</div>
+    <div class="msub">Ubah nama tampilan atau password Anda</div>
+    <span class="flabel">Nama Lengkap</span>
+    <input type="text" id="sa-name" value="${CU.name}" placeholder="Nama lengkap..."/>
+    <span class="flabel">Password Baru (kosongkan jika tidak diubah)</span>
+    <input type="password" id="sa-pass" placeholder="Password baru..."/>
+    <span class="flabel">Konfirmasi Password Baru</span>
+    <input type="password" id="sa-pass2" placeholder="Ulangi password baru..."/>
+    <button class="btn btn-p" style="margin-top:20px" onclick="simpanSettingAkun()">💾 Simpan Perubahan</button>
+    <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.simpanSettingAkun=()=>{
+  const nama=document.getElementById('sa-name').value.trim();
+  const pass=document.getElementById('sa-pass').value;
+  const pass2=document.getElementById('sa-pass2').value;
+  if(!nama){toast('Nama tidak boleh kosong');return;}
+  if(pass&&pass!==pass2){toast('Password tidak cocok');return;}
+  const init=nama.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  ACC[CU.username].name=nama;
+  ACC[CU.username].init=init;
+  if(pass)ACC[CU.username].pass=pass;
+  CU.name=nama;CU.init=init;
+  if(pass)CU.pass=pass;
+  document.getElementById('tb-av').textContent=init;
+  /* Simpan ke DB — baik admin maupun koordinator */
+  DB.accounts[CU.username]={...ACC[CU.username]};
+  saveDB();closeM();toast('✅ Akun diperbarui');
+}
+function doLogout(){closeM();CU=null;try{localStorage.removeItem(LS_SESSION);}catch(e){}document.getElementById('pg-login').style.display='flex';document.getElementById('pg-main').style.display='none';}
+
+/* ====================================================
+   NAVIGATION
+   ==================================================== */
+function go(p,silent=false){
+  cPage=p;
+  if(!silent)cFilter='semua';
+  const T={home:'Beranda',rakor:'Rapat Koordinasi',kunjungan:'Kunjungan',kondisi:'Kondisi Tim'};
+  document.getElementById('tb-t').textContent=T[p];
+  ['home','rakor','kunjungan','kondisi'].forEach(x=>{
+    const el=document.getElementById('n-'+x);if(el)el.classList.toggle('on',x===p);
+  });
+  document.getElementById('pg').innerHTML='';
+  if(p==='home')rHome();
+  else if(p==='rakor')rRakor();
+  else if(p==='kunjungan')rKunj();
+  else if(p==='kondisi')rKondisi();
+}
+
+/* ====================================================
+   HOME
+   ==================================================== */
+function rHome(){
+  const ay=AYAT[new Date().getDate()%AYAT.length];
+  const rakorR=DB.rakor.filter(r=>r.status==='rencana').length;
+  const rakorS=DB.rakor.filter(r=>r.status==='selesai').length;
+  const kunjR=DB.kunjungan.filter(k=>k.status==='rencana').length;
+  const kunjS=DB.kunjungan.filter(k=>k.status==='selesai').length;
+  const totalAT=KS.reduce((s,k)=>s+(DB.anggota[k]||[]).length,0);
+  const totalCK=KS.reduce((s,k)=>s+(DB.anggota[k]||[]).reduce((a,m)=>a+(m.ck||[]).length,0),0);
+  
+  recalcMonthlyPoin();
+  const mk=getCurrentMonthKey();
+  const mnArr=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const curMonthName=mnArr[new Date().getMonth()];
+  const TARGET_POIN=4;
+
+  let perfHtml='';
+  let topPerfHtml='';
+  
+  if(CU.role==='admin'){
+    /* Top performa kunjungan */
+    const koordKunj=KS.map(ku=>{
+      const kunj=DB.kunjungan.filter(k=>k.status==='selesai'&&k.koordUser===ku).length;
+      const at=(DB.anggota[ku]||[]);
+      const maxTahap=at.reduce((best,m)=>{
+        (m.ck||[]).forEach(c=>{
+          const idx=TAHAPAN.indexOf(c.tahap||'T1');
+          if(idx>best)best=idx;
+        });
+        return best;
+      },-1);
+      return {ku,kunj,maxTahap};
+    }).sort((a,b)=>b.kunj-a.kunj);
+    
+    topPerfHtml=`<div class="top-card">
+      <div class="top-hdr"><span style="font-size:16px">🏆</span><span class="top-hdr-title">Top Performa Kunjungan</span></div>`;
+    koordKunj.slice(0,5).forEach((item,idx)=>{
+      const rCls=idx===0?'rank-1':idx===1?'rank-2':idx===2?'rank-3':'rank-n';
+      const tahapStr=item.maxTahap>=0?TAHAPAN[item.maxTahap]:'—';
+      topPerfHtml+=`<div class="top-row">
+        <div class="top-rank ${rCls}">${idx+1}</div>
+        <div class="av av-s ${AVC[KS.indexOf(item.ku)%8]}">${ACC[item.ku].init}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:700;color:#1A2332">${ACC[item.ku].name}</div>
+          <div style="font-size:11px;color:#7A8A9C;font-weight:500">Tahap tertinggi: <span class="badge t-${tahapStr}" style="font-size:10px;padding:1px 6px">${tahapStr}</span></div>
+        </div>
+        <span style="font-size:15px;font-weight:700;color:var(--G)">${item.kunj}<span style="font-size:10px;color:#7A8A9C;font-weight:500"> kunjungan</span></span>
+      </div>`;
+    });
+    topPerfHtml+=`</div>`;
+
+    /* Rekap bulanan semua koordinator */
+    KS.forEach((ku,i)=>{
+      const a=ACC[ku];
+      const mp=DB.monthlyPoin[mk]&&DB.monthlyPoin[mk][ku]?DB.monthlyPoin[mk][ku]:{rakor:0,kunj:0,total:0};
+      const pct=Math.min(Math.round(mp.total/TARGET_POIN*100),100);
+      const atCount=(DB.anggota[ku]||[]).length;
+      const ckCount=(DB.anggota[ku]||[]).reduce((s,m)=>s+(m.ck||[]).length,0);
+      perfHtml+=`<div class="prow">
+        <div class="av av-m ${AVC[i%8]}">${a.init}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="font-size:14px;font-weight:700;color:#1A2332">${a.name}</span>
+            <span style="font-size:12px;color:var(--G);font-weight:700">${pct}%</span>
+          </div>
+          <div style="font-size:11px;color:#7A8A9C;margin:2px 0 4px;font-weight:500">${atCount} anggota · ${ckCount} CK · Rakor ${mp.rakor} · Kunj ${mp.kunj}</div>
+          <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    });
+  }else{
+    const ku=CU.username;
+    const mp=DB.monthlyPoin[mk]&&DB.monthlyPoin[mk][ku]?DB.monthlyPoin[mk][ku]:{rakor:0,kunj:0,total:0};
+    const pct=Math.min(Math.round(mp.total/TARGET_POIN*100),100);
+    const at=DB.anggota[ku]||[];
+    const totalCKKu=at.reduce((s,m)=>s+(m.ck||[]).length,0);
+    
+    /* Rekap bulanan koordinator sendiri */
+    perfHtml=`<div class="rekap-month-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div>
+          <div style="font-size:10px;color:rgba(255,255,255,.5);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Performa Bulan Ini</div>
+          <div class="rekap-pct" style="margin-top:4px">${pct}%</div>
+          <div class="rekap-label">dari target 4 poin</div>
+          <div class="reset-badge">⟳ Reset tiap bulan</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:600">${curMonthName}</div>
+          <div style="font-size:24px;font-weight:700;color:#fff;margin-top:2px">${mp.total}<span style="font-size:13px;color:rgba(255,255,255,.5)">/4</span></div>
+          <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:1px">poin</div>
+        </div>
+      </div>
+      <div class="rekap-grid">
+        <div class="rekap-item"><div class="rekap-item-val">${mp.rakor}</div><div class="rekap-item-lbl">Rakor</div></div>
+        <div class="rekap-item"><div class="rekap-item-val">${mp.kunj}</div><div class="rekap-item-lbl">Kunjungan</div></div>
+        <div class="rekap-item"><div class="rekap-item-val">${totalCKKu}</div><div class="rekap-item-lbl">Total CK</div></div>
+      </div>
+    </div>`;
+    
+    /* Anggota tim dengan rekap poin kehadiran */
+    if(at.length){
+      perfHtml+=`<div class="stitle" style="padding-top:12px">Rekap Anggota Tim</div>`;
+      at.forEach((m,i)=>{
+        const ckCount=(m.ck||[]).length;
+        const isGroup=ckCount>=4;
+        const mpA=DB.monthlyPoin[mk]&&DB.monthlyPoin[mk][`anggota_${m.id}`]?DB.monthlyPoin[mk][`anggota_${m.id}`]:{hadirCount:0,total:0};
+        const pctA=Math.min(Math.round(mpA.total/TARGET_POIN*100),100);
+        perfHtml+=`<div class="prow">
+          <div class="av av-m ${AVC[i%8]}">${m.nama.split(' ').map(x=>x[0]).slice(0,2).join('')}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+              <span style="font-size:13px;font-weight:700;color:#1A2332">${m.nama}</span>
+              ${isGroup?'<span class="ck-grouping">CK Grouping</span>':''}
+            </div>
+            <div style="font-size:11px;color:#7A8A9C;margin:2px 0 4px;font-weight:500">${ckCount} CK · Hadir ${mpA.total} poin (${pctA}%)</div>
+            <div class="pbar"><div class="pfill" style="width:${pctA}%"></div></div>
+          </div>
+        </div>`;
+      });
+    }else{
+      perfHtml+='<div class="empty">Belum ada anggota tim.<br>Menunggu admin menambahkan data.</div>';
+    }
+  }
+
+  document.getElementById('pg').innerHTML=`
+  <div class="ayat">
+    <div>
+      <span class="ayat-tag">✦ Ayat Hari Ini</span>
+      <div class="ayat-ar">${ay.ar}</div>
+      <div class="ayat-id">"${ay.id}"</div>
+      <div class="ayat-ref">${ay.ref}</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-val">${rakorR}</div><div class="stat-lbl">Rencana Rapat</div></div>
+    <div class="stat"><div class="stat-val">${rakorS}</div><div class="stat-lbl">Rapat Selesai</div></div>
+    <div class="stat"><div class="stat-val">${kunjR}</div><div class="stat-lbl">Rencana Kunjungan</div></div>
+    <div class="stat"><div class="stat-val">${kunjS}</div><div class="stat-lbl">Kunjungan Selesai</div></div>
+    ${CU.role==='admin'?`<div class="stat"><div class="stat-val">${totalAT}</div><div class="stat-lbl">Total Anggota</div></div>
+    <div class="stat"><div class="stat-val">${totalCK}</div><div class="stat-lbl">Total CK</div></div>`:''}
+  </div>
+  ${CU.role==='admin'?`<div class="stitle">🏆 Top Performa</div>${topPerfHtml}`:''}
+  <div id="rekap-section"></div>`;
+  renderRekapSection();
+}
+
+/* ====================================================
+   REKAP SECTION (period selector)
+   ==================================================== */
+let rPeriodMode='bulan'; // 'bulan' | 'tahun'
+let rSelYear=new Date().getFullYear();
+let rSelMonth=new Date().getMonth(); // 0-based
+
+function renderRekapSection(){
+  const mnArr=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+  const mnFull=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+  /* Kumpulkan semua tahun yang ada datanya + tahun sekarang + sampai 2027 */
+  const allYears=new Set([new Date().getFullYear(),2025,2026,2027]);
+  DB.rakor.forEach(r=>allYears.add(new Date(r.tanggal).getFullYear()));
+  DB.kunjungan.forEach(k=>allYears.add(new Date(k.tanggal).getFullYear()));
+  const years=[...allYears].sort((a,b)=>b-a);
+
+  const yearOpts=years.map(y=>`<option value="${y}" ${y===rSelYear?'selected':''}>${y}</option>`).join('');
+  const monthOpts=mnFull.map((m,i)=>`<option value="${i}" ${i===rSelMonth?'selected':''}>${m}</option>`).join('');
+
+  /* Hitung data sesuai periode */
+  let rakorDone,kunjDone,koordData;
+  if(rPeriodMode==='bulan'){
+    rakorDone=DB.rakor.filter(r=>{const d=new Date(r.tanggal);return r.status==='selesai'&&d.getFullYear()===rSelYear&&d.getMonth()===rSelMonth;});
+    kunjDone=DB.kunjungan.filter(k=>{const d=new Date(k.tanggal);return k.status==='selesai'&&d.getFullYear()===rSelYear&&d.getMonth()===rSelMonth;});
+  }else{
+    rakorDone=DB.rakor.filter(r=>{const d=new Date(r.tanggal);return r.status==='selesai'&&d.getFullYear()===rSelYear;});
+    kunjDone=DB.kunjungan.filter(k=>{const d=new Date(k.tanggal);return k.status==='selesai'&&d.getFullYear()===rSelYear;});
+  }
+
+  const periodLabel=rPeriodMode==='bulan'?`${mnFull[rSelMonth]} ${rSelYear}`:`Tahun ${rSelYear}`;
+
+  let perfRows='';
+  if(CU.role==='admin'){
+    KS.forEach((ku,i)=>{
+      const rp=rakorDone.filter(r=>r.kehadiran&&r.kehadiran[ku]).length;
+      const kp=kunjDone.filter(k=>k.koordUser===ku).length;
+      const tot=rp+kp;
+      const pct=Math.min(Math.round(tot/4*100),100);
+      perfRows+=`<div class="prow">
+        <div class="av av-m ${AVC[i%8]}">${ACC[ku].init}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="font-size:14px;font-weight:700;color:#1A2332">${ACC[ku].name}</span>
+            <span style="font-size:12px;color:var(--G);font-weight:700">${tot} poin</span>
+          </div>
+          <div style="font-size:11px;color:#7A8A9C;margin:2px 0 4px;font-weight:500">Rakor ${rp} · Kunjungan ${kp}</div>
+          <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    });
+  }else{
+    const ku=CU.username;
+    const rp=rakorDone.filter(r=>r.kehadiran&&r.kehadiran[ku]).length;
+    const kp=kunjDone.filter(k=>k.koordUser===ku).length;
+    const tot=rp+kp;
+    const pct=Math.min(Math.round(tot/4*100),100);
+    const at=DB.anggota[ku]||[];
+    /* anggota poin */
+    at.forEach((m,i)=>{
+      const hadirA=rakorDone.filter(r=>r.kehadiran&&r.kehadiran[`anggota_${m.id}`]).length;
+      perfRows+=`<div class="prow">
+        <div class="av av-m ${AVC[i%8]}">${m.nama.split(' ').map(x=>x[0]).slice(0,2).join('')}</div>
+        <div style="flex:1;min-width:0">
+          <span style="font-size:14px;font-weight:700;color:#1A2332">${m.nama}</span>
+          <div style="font-size:11px;color:#7A8A9C;margin:2px 0 4px">Hadir Rakor: ${hadirA} poin</div>
+          <div class="pbar"><div class="pfill" style="width:${Math.min(hadirA*25,100)}%"></div></div>
+        </div>
+      </div>`;
+    });
+    perfRows=`<div style="background:rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-bottom:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+        <div style="text-align:center"><div style="font-size:22px;font-weight:700;color:#2DC98D">${rp}</div><div style="font-size:10px;color:rgba(255,255,255,.5)">Rakor</div></div>
+        <div style="text-align:center"><div style="font-size:22px;font-weight:700;color:#2DC98D">${kp}</div><div style="font-size:10px;color:rgba(255,255,255,.5)">Kunjungan</div></div>
+        <div style="text-align:center"><div style="font-size:22px;font-weight:700;color:#fff">${tot}</div><div style="font-size:10px;color:rgba(255,255,255,.5)">Total Poin</div></div>
+      </div>
+      <div class="pbar" style="margin-top:10px"><div class="pfill" style="width:${pct}%"></div></div>
+    </div>`+perfRows;
+  }
+
+  const sec=document.getElementById('rekap-section');
+  if(!sec)return;
+  sec.innerHTML=`
+  <div style="padding:14px 14px 6px;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:11px;font-weight:700;color:#8A9BB0;letter-spacing:.7px;text-transform:uppercase">Rekap — ${periodLabel}</div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <div style="display:flex;background:#F4F7FA;border-radius:22px;padding:2px;gap:2px">
+        <button onclick="setRPeriodMode('bulan')" style="background:${rPeriodMode==='bulan'?'#1D9E75':'none'};color:${rPeriodMode==='bulan'?'#fff':'#7A8A9C'};border:none;border-radius:20px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all .15s">Bulan</button>
+        <button onclick="setRPeriodMode('tahun')" style="background:${rPeriodMode==='tahun'?'#1D9E75':'none'};color:${rPeriodMode==='tahun'?'#fff':'#7A8A9C'};border:none;border-radius:20px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all .15s">Tahun</button>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;padding:0 14px 10px;align-items:center">
+    <select onchange="setRYear(this.value)" style="flex:1;padding:9px 12px;font-size:13px;border-radius:10px;border:1.5px solid #E4EAF0">${yearOpts}</select>
+    ${rPeriodMode==='bulan'?`<select onchange="setRMonth(this.value)" style="flex:1.4;padding:9px 12px;font-size:13px;border-radius:10px;border:1.5px solid #E4EAF0">${monthOpts}</select>`:''}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px 10px">
+    <div class="stat"><div class="stat-val">${rakorDone.length}</div><div class="stat-lbl">Rakor Selesai</div></div>
+    <div class="stat"><div class="stat-val">${kunjDone.length}</div><div class="stat-lbl">Kunjungan Selesai</div></div>
+  </div>
+  <div class="card" style="padding:10px 14px">${perfRows||'<div class="empty" style="padding:20px">Belum ada data di periode ini.</div>'}</div>`;
+}
+window.setRPeriodMode=(m)=>{rPeriodMode=m;renderRekapSection();}
+window.setRYear=(y)=>{rSelYear=parseInt(y);renderRekapSection();}
+window.setRMonth=(m)=>{rSelMonth=parseInt(m);renderRekapSection();}
+
+/* ====================================================
+   RAKOR
+   ==================================================== */
+function rRakor(){
+  const pg=document.getElementById('pg');
+  const mn=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const fd=new Date(cYear,cMonth,1).getDay();
+  const dim=new Date(cYear,cMonth+1,0).getDate();
+  const evMap={};
+  DB.rakor.forEach(r=>{const d=new Date(r.tanggal);if(d.getMonth()===cMonth&&d.getFullYear()===cYear)evMap[d.getDate()]=r;});
+  let cells='';
+  ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].forEach(d=>{cells+=`<div class="cal-dow">${d}</div>`;});
+  for(let i=0;i<fd;i++)cells+='<div></div>';
+  const now2=new Date();
+  for(let d=1;d<=dim;d++){
+    const ev=evMap[d];
+    const today=(d===now2.getDate()&&cMonth===now2.getMonth()&&cYear===now2.getFullYear());
+    const cls=today?'today':ev?(ev.status==='selesai'?'ev-done':'ev-plan'):'';
+    cells+=`<div class="cday ${cls}" onclick="calClick(${d})">${d}</div>`;
+  }
+  const filterList=CU.role==='admin'?DB.rakor:DB.rakor;
+  const filtered=cFilter==='semua'?filterList:filterList.filter(r=>r.status===cFilter);
+  let listH='';
+  [...filtered].sort((a,b)=>new Date(b.tanggal)-new Date(a.tanggal)).forEach(r=>{
+    const d=new Date(r.tanggal);
+    const ds=d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+    const pembuat=ACC[r.pembuatUser]?(ACC[r.pembuatUser].role==='admin'?ACC[r.pembuatUser].name+' (Admin)':ACC[r.pembuatUser].name):'—';
+    listH+=`<div class="row" onclick="rakorDetail(${r.id})">
+      <div class="row-ico ${r.status==='selesai'?'ico-g':'ico-a'}">${r.status==='selesai'?'✅':'📅'}</div>
+      <div class="row-body">
+        <div class="row-title">Rapat ${ds}</div>
+        <div class="row-sub">${r.status==='selesai'?(r.tempat+' · '+r.jam+' WIB'):'Oleh: '+pembuat+(r.topik?' · '+r.topik.substring(0,30):'')}</div>
+      </div>
+      <div class="row-right"><span class="badge ${r.status==='selesai'?'bg':'ba'}">${r.status==='selesai'?'Selesai':'Rencana'}</span></div>
+    </div>`;
+  });
+  pg.innerHTML=`<div class="cal-hdr">
+    <button class="cal-nav" onclick="prevM()">‹</button>
+    <span>${mn[cMonth]} ${cYear}</span>
+    <button class="cal-nav" onclick="nextM()">›</button>
+  </div>
+  <div class="cal-grid">${cells}</div>
+  <div class="cal-legend">
+    <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--GL)"></div>Selesai</div>
+    <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--AL)"></div>Rencana</div>
+    <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--G)"></div>Hari ini</div>
+  </div>
+  <div class="tag-row">
+    <button class="tag ${cFilter==='semua'?'on':''}" onclick="setFRakor('semua')">Semua</button>
+    <button class="tag ${cFilter==='rencana'?'on':''}" onclick="setFRakor('rencana')">Rencana</button>
+    <button class="tag ${cFilter==='selesai'?'on':''}" onclick="setFRakor('selesai')">Selesai</button>
+  </div>
+  <div style="background:#fff;border-radius:16px;margin:0 14px;overflow:hidden;border:.5px solid rgba(0,0,0,.07)">${listH||'<div class="empty">Belum ada data rapat</div>'}</div>
+  <div class="fab-bar"><button class="fab" onclick="showPlanRakor()">＋</button></div>`;
+}
+window.prevM=()=>{cMonth--;if(cMonth<0){cMonth=11;cYear--;}rRakor();}
+window.nextM=()=>{cMonth++;if(cMonth>11){cMonth=0;cYear++;}rRakor();}
+window.setFRakor=(f)=>{cFilter=f;rRakor();}
+window.calClick=(d)=>{
+  const tgl=`${cYear}-${String(cMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const ex=DB.rakor.find(r=>r.tanggal===tgl);
+  if(ex)rakorDetail(ex.id);else showPlanRakor(tgl);
+}
+window.showPlanRakor=(tgl)=>{
+  const today=new Date().toISOString().split('T')[0];
+  modal(`<div class="mhdl"></div>
+  <div class="mtitle">Rencanakan Rapat</div>
+  <div class="msub">Isi detail rencana rapat di bawah</div>
+  <span class="flabel">Tanggal Rapat</span>
+  <input type="date" id="rp-t" value="${tgl||today}"/>
+  <span class="flabel">Tempat Rapat</span>
+  <input type="text" id="rp-tp" placeholder="Nama tempat rapat..."/>
+  <span class="flabel">Jam Rapat</span>
+  <input type="text" id="rp-jm" placeholder="Contoh: 09.00"/>
+  <span class="flabel">Topik yang Akan Dibahas</span>
+  <textarea id="rp-topik" placeholder="Tulis topik pembahasan..."></textarea>
+  <button class="btn btn-p" style="margin-top:20px" onclick="savePlanRakor()">💾 Simpan Rencana</button>
+  <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+}
+window.savePlanRakor=()=>{
+  const tgl=document.getElementById('rp-t').value;
+  if(!tgl){toast('Pilih tanggal terlebih dahulu');return;}
+  if(DB.rakor.find(r=>r.tanggal===tgl)){toast('Sudah ada rapat di tanggal ini');return;}
+  DB.rakor.push({id:Date.now(),pembuatUser:CU.username,tanggal:tgl,status:'rencana',
+    tempat:document.getElementById('rp-tp').value||'',waktu:'',
+    jam:document.getElementById('rp-jm').value||'',
+    topik:document.getElementById('rp-topik').value||'',kehadiran:{},keterangan:{}});
+  saveDB();closeM();rRakor();toast('✅ Rencana rapat tersimpan');
+}
+window.rakorDetail=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);if(!r)return;
+  const d=new Date(r.tanggal);
+  const ds=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const pembuat=ACC[r.pembuatUser]?(ACC[r.pembuatUser].role==='admin'?ACC[r.pembuatUser].name+' (Admin)':ACC[r.pembuatUser].name):'—';
+  const isAdmin=CU.role==='admin';
+  const isOwner=CU.username===r.pembuatUser||isAdmin;
+  if(r.status==='rencana'){
+    const anggotaKoord=DB.anggota[CU.username]||[];
+    let hadirSection='';
+    if(!isAdmin&&anggotaKoord.length){
+      let chkH='';
+      anggotaKoord.forEach(m=>{
+        const sudahHadir=r.kehadiran&&r.kehadiran[`anggota_${m.id}`];
+        chkH+=`<div class="chk-row">
+          <div class="chkbox ${sudahHadir?'on':''}" id="achk-${m.id}" onclick="tglAnggotaChk(this,${m.id})"></div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:600;color:#1A2332">${m.nama}</div></div>
+        </div>
+        <div id="aket-${m.id}" style="display:${sudahHadir?'none':'block'};padding:0 0 8px 35px">
+          <input type="text" placeholder="Alasan tidak hadir..." id="aki-${m.id}" value="${(r.keterangan&&r.keterangan[`alasan_${m.id}`])||''}"/>
+        </div>`;
+      });
+      hadirSection=`<div class="msep"></div>
+        <div style="font-size:13px;font-weight:700;color:#1A2332;margin-bottom:8px">Checklist Kehadiran Anggota Tim</div>
+        ${chkH}
+        <button class="btn btn-p" style="margin-top:14px" onclick="simpanKehadiranAnggota(${id})">Simpan Kehadiran</button>`;
+    }
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Rapat ${ds}</div>
+    <span class="badge ba" style="margin:8px 0 14px;display:inline-block">📅 Rencana</span>
+    <div class="irow"><span class="ikey">Direncanakan oleh</span><span class="ival">${pembuat}</span></div>
+    ${r.tempat?`<div class="irow"><span class="ikey">Tempat</span><span class="ival">${r.tempat}</span></div>`:''}
+    ${r.jam?`<div class="irow"><span class="ikey">Jam</span><span class="ival">${r.jam} WIB</span></div>`:''}
+    ${r.topik?`<div style="background:#F7F9FC;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;color:#1A2332;line-height:1.65;font-weight:500">${r.topik}</div>`:''}
+    ${hadirSection}
+    <div class="msep"></div>
+    ${isAdmin?`<button class="btn btn-p" onclick="formSelesaiRakor(${id})">✅ Tandai Rapat Selesai</button>
+    <button class="btn btn-o" style="margin-top:8px" onclick="editPlanRakor(${id})">✏️ Edit Rencana</button>`:''}
+    ${!isAdmin?`<button class="btn btn-p" onclick="formSelesaiRakorKoord(${id})">✅ Tandai Rapat Selesai</button>`:''}
+    ${isOwner?`<button class="btn btn-d" style="margin-top:8px" onclick="hapusRakor(${id})">Hapus Rencana</button>`:''}
+    <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Tutup</button>`);
+  }else{
+    const hadir=KS.filter(k=>r.kehadiran[k]).length;
+    /* Rekap kehadiran koordinator - hanya tampil di admin */
+    let kH='';
+    let koordHdrHtml='';
+    if(isAdmin){
+      KS.forEach(k=>{
+        const h=r.kehadiran[k];
+        kH+=`<div class="irow" style="align-items:flex-start">
+          <div style="display:flex;align-items:center;gap:8px"><span>${h?'✅':'❌'}</span><span class="ikey">${ACC[k]?ACC[k].name:'—'}</span></div>
+          ${!h?`<span style="font-size:12px;color:var(--R);font-weight:600">${(r.keterangan&&r.keterangan[k])||'—'}</span>`:''}
+        </div>`;
+      });
+      koordHdrHtml=`<div style="font-size:11px;font-weight:700;color:#7A8A9C;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Kehadiran Koordinator</div>${kH}`;
+    }
+    /* Rekap kehadiran anggota:
+       - Admin: tampilkan semua anggota dari semua koordinator
+       - Koordinator: hanya tampilkan anggota dari timnya sendiri */
+    let angH='';
+    let totalAngHadir=0,totalAng=0;
+    const angFilterKS=isAdmin?KS:[CU.username];
+    angFilterKS.forEach(ku=>{
+      const angList=DB.anggota[ku]||[];
+      angList.forEach(m=>{
+        totalAng++;
+        const hadirM=r.kehadiran&&r.kehadiran[`anggota_${m.id}`];
+        if(hadirM)totalAngHadir++;
+        angH+=`<div class="irow" style="align-items:flex-start">
+          <div style="display:flex;align-items:center;gap:8px"><span>${hadirM?'✅':'❌'}</span><span class="ikey">${m.nama}${isAdmin?` <span style="font-size:11px;color:#8A9BB0">(${ACC[ku]?ACC[ku].name:'?'})</span>`:''}</span></div>
+        </div>`;
+      });
+    });
+    const badgeKoordHtml=isAdmin?`<span class="badge bb">${hadir}/${KS.length} koordinator hadir</span>`:'';
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Rapat ${ds}</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px"><span class="badge bg">✅ Selesai</span>${badgeKoordHtml}${totalAng?`<span class="badge bp">${totalAngHadir}/${totalAng} anggota hadir</span>`:''}</div>
+    <div class="irow"><span class="ikey">Dibuat oleh</span><span class="ival">${pembuat}</span></div>
+    <div class="irow"><span class="ikey">Tempat</span><span class="ival">${r.tempat||'—'}</span></div>
+    <div class="irow"><span class="ikey">Waktu</span><span class="ival">${r.waktu?r.waktu+', ':''} ${r.jam||'—'} WIB</span></div>
+    <div style="background:#F7F9FC;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;color:#1A2332;line-height:1.65;font-weight:500">${r.topik||'—'}</div>
+    ${koordHdrHtml}
+    ${angH?`<div style="font-size:11px;font-weight:700;color:#7A8A9C;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 4px">Kehadiran Anggota (${totalAngHadir}/${totalAng})</div>${angH}`:''}
+    <button class="btn btn-wa" style="margin-top:16px" onclick="kirimWAGambar(${r.id})">📲 Kirim Laporan ke WhatsApp</button>
+    ${isAdmin?`<button class="btn btn-o" style="margin-top:8px" onclick="editSelesaiRakor(${id})">✏️ Edit Data Rapat</button>
+    <button class="btn btn-d" style="margin-top:8px" onclick="hapusRakor(${id})">🗑 Hapus Rapat</button>`:''}
+    <button class="btn btn-o" onclick="closeM()">Tutup</button>`);
+  }
+}
+window.tglAnggotaChk=(el,mid)=>{
+  el.classList.toggle('on');
+  const k=document.getElementById('aket-'+mid);
+  if(k)k.style.display=el.classList.contains('on')?'none':'block';
+}
+window.simpanKehadiranAnggota=(rid)=>{
+  const r=DB.rakor.find(x=>x.id===rid);if(!r)return;
+  if(!r.kehadiran)r.kehadiran={};if(!r.keterangan)r.keterangan={};
+  (DB.anggota[CU.username]||[]).forEach(m=>{
+    const c=document.getElementById('achk-'+m.id);
+    const h=c&&c.classList.contains('on');
+    r.kehadiran[`anggota_${m.id}`]=h;
+    if(!h){const inp=document.getElementById('aki-'+m.id);r.keterangan[`alasan_${m.id}`]=inp?inp.value:'';}
+  });
+  saveDB();closeM();toast('✅ Kehadiran tersimpan');
+}
+window.formSelesaiRakor=(id)=>{
+  closeM();
+  setTimeout(()=>{
+    const r=DB.rakor.find(x=>x.id===id);
+    let chks='';
+    KS.forEach(k=>{
+      chks+=`<div class="chk-row">
+        <div class="chkbox" id="chk-${k}" onclick="tglChk(this,'${k}')"></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600;color:#1A2332">${ACC[k].name}</div></div>
+      </div>
+      <div id="ket-${k}" style="display:block;padding:0 0 8px 35px">
+        <input type="text" placeholder="Alasan tidak hadir..." id="ki-${k}"/>
+      </div>`;
+    });
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Input Data Rapat</div>
+    <div class="msub">Lengkapi detail rapat yang telah dilaksanakan</div>
+    <span class="flabel">Kehadiran Koordinator</span>
+    <div>${chks}</div>
+    <span class="flabel">Tempat Rapat</span><input type="text" id="sr-tp" placeholder="Nama tempat..." value="${r&&r.tempat?r.tempat:''}"/>
+    <span class="flabel">Waktu</span><select id="sr-wk"><option>Pagi</option><option>Siang</option><option>Sore</option><option>Malam</option></select>
+    <span class="flabel">Jam Rapat</span><input type="text" id="sr-jm" placeholder="Contoh: 09.00" value="${r&&r.jam?r.jam:''}"/>
+    <span class="flabel">Topik yang Dibahas</span><textarea id="sr-db" placeholder="Poin-poin pembahasan...">${r&&r.topik?r.topik:''}</textarea>
+    <button class="btn btn-p" style="margin-top:20px" onclick="simpanSelesaiRakor(${id})">Simpan &amp; Buat Rangkuman</button>
+    <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.tglChk=(el,k)=>{
+  el.classList.toggle('on');
+  document.getElementById('ket-'+k).style.display=el.classList.contains('on')?'none':'block';
+}
+window.simpanSelesaiRakor=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);
+  r.tempat=document.getElementById('sr-tp').value||'—';
+  r.waktu=document.getElementById('sr-wk').value;
+  r.jam=document.getElementById('sr-jm').value||'—';
+  r.topik=document.getElementById('sr-db').value||'—';
+  r.status='selesai';
+  KS.forEach(k=>{
+    const c=document.getElementById('chk-'+k);
+    r.kehadiran[k]=c&&c.classList.contains('on');
+    if(!r.kehadiran[k]){const inp=document.getElementById('ki-'+k);r.keterangan[k]=inp?inp.value:'';}
+  });
+  recalcMonthlyPoin();saveDB();closeM();rRakor();setTimeout(()=>rakorDetail(id),250);toast('✅ Data rapat tersimpan');
+}
+window.hapusRakor=(id)=>{DB.rakor=DB.rakor.filter(r=>r.id!==id);saveDB();closeM();rRakor();}
+
+/* Koordinator tandai rapat selesai (input kehadiran anggota timnya sendiri + detail rapat) */
+window.formSelesaiRakorKoord=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);if(!r)return;
+  closeM();
+  setTimeout(()=>{
+    const anggotaKu=DB.anggota[CU.username]||[];
+    let chksAng='';
+    anggotaKu.forEach(m=>{
+      const h=r.kehadiran&&r.kehadiran[`anggota_${m.id}`];
+      chksAng+=`<div class="chk-row">
+        <div class="chkbox ${h?'on':''}" id="achk2-${m.id}" onclick="tglChk2(this,'anggota_${m.id}')"></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600;color:#1A2332">${m.nama}</div></div>
+      </div>
+      <div id="aket2-${m.id}" style="display:${h?'none':'block'};padding:0 0 8px 35px">
+        <input type="text" placeholder="Alasan tidak hadir..." id="aki2-${m.id}" value="${(r.keterangan&&r.keterangan[`alasan_${m.id}`])||''}"/>
+      </div>`;
+    });
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Tandai Rapat Selesai</div>
+    <div class="msub">Lengkapi detail dan kehadiran anggota tim Anda</div>
+    ${r.tempat?'':`<span class="flabel">Tempat Rapat</span><input type="text" id="ksr-tp" placeholder="Nama tempat..."/>`}
+    ${r.jam?'':`<span class="flabel">Jam Rapat</span><input type="text" id="ksr-jm" placeholder="Contoh: 09.00"/>`}
+    ${anggotaKu.length?`<span class="flabel">Kehadiran Anggota Tim Anda</span><div style="margin-top:6px">${chksAng}</div>`:'<div style="background:#F7F9FC;border-radius:12px;padding:12px;margin-top:12px;font-size:13px;color:#7A8A9C">Belum ada anggota tim terdaftar di akun Anda.</div>'}
+    <span class="flabel">Topik yang Dibahas</span>
+    <textarea id="ksr-db" placeholder="Poin-poin pembahasan...">${r.topik||''}</textarea>
+    <button class="btn btn-p" style="margin-top:20px" onclick="simpanSelesaiRakorKoord(${id})">✅ Simpan &amp; Selesaikan</button>
+    <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.tglChk2=(el,key)=>{
+  el.classList.toggle('on');
+  const mId=key.replace('anggota_','');
+  const ketEl=document.getElementById('aket2-'+mId);
+  if(ketEl)ketEl.style.display=el.classList.contains('on')?'none':'block';
+}
+window.simpanSelesaiRakorKoord=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);if(!r)return;
+  if(!r.kehadiran)r.kehadiran={};if(!r.keterangan)r.keterangan={};
+  const anggotaKu=DB.anggota[CU.username]||[];
+  /* Simpan kehadiran anggota */
+  anggotaKu.forEach(m=>{
+    const c=document.getElementById('achk2-'+m.id);
+    const h=c&&c.classList.contains('on');
+    r.kehadiran[`anggota_${m.id}`]=h;
+    if(!h){const inp=document.getElementById('aki2-'+m.id);r.keterangan[`alasan_${m.id}`]=inp?inp.value:'';}
+  });
+  /* Simpan detail rapat jika belum ada */
+  const tpEl=document.getElementById('ksr-tp');if(tpEl&&tpEl.value)r.tempat=tpEl.value;
+  const jmEl=document.getElementById('ksr-jm');if(jmEl&&jmEl.value)r.jam=jmEl.value;
+  const dbEl=document.getElementById('ksr-db');if(dbEl)r.topik=dbEl.value||r.topik||'—';
+  r.status='selesai';
+  if(!r.waktu)r.waktu='—';
+  recalcMonthlyPoin();saveDB();closeM();rRakor();
+  setTimeout(()=>rakorDetail(id),250);
+  toast('✅ Rapat ditandai selesai!');
+}
+
+window.editPlanRakor=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);if(!r)return;
+  closeM();
+  setTimeout(()=>{
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Edit Rencana Rapat</div>
+    <span class="flabel">Tanggal Rapat</span>
+    <input type="date" id="rpe-t" value="${r.tanggal}"/>
+    <span class="flabel">Tempat Rapat</span>
+    <input type="text" id="rpe-tp" value="${r.tempat||''}" placeholder="Nama tempat rapat..."/>
+    <span class="flabel">Jam Rapat</span>
+    <input type="text" id="rpe-jm" value="${r.jam||''}" placeholder="Contoh: 09.00"/>
+    <span class="flabel">Topik yang Akan Dibahas</span>
+    <textarea id="rpe-topik" placeholder="Tulis topik pembahasan...">${r.topik||''}</textarea>
+    <button class="btn btn-p" style="margin-top:20px" onclick="simpanEditPlanRakor(${id})">💾 Simpan Perubahan</button>
+    <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.simpanEditPlanRakor=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);if(!r)return;
+  const tgl=document.getElementById('rpe-t').value;
+  if(!tgl){toast('Pilih tanggal');return;}
+  const clash=DB.rakor.find(rx=>rx.tanggal===tgl&&rx.id!==id);
+  if(clash){toast('Sudah ada rapat di tanggal ini');return;}
+  r.tanggal=tgl;
+  r.tempat=document.getElementById('rpe-tp').value||'';
+  r.jam=document.getElementById('rpe-jm').value||'';
+  r.topik=document.getElementById('rpe-topik').value||'';
+  saveDB();closeM();rRakor();toast('✅ Rencana rapat diperbarui');
+}
+window.editSelesaiRakor=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);if(!r)return;
+  closeM();
+  setTimeout(()=>{
+    let chks='';
+    KS.forEach(k=>{
+      const h=r.kehadiran[k];
+      chks+=`<div class="chk-row">
+        <div class="chkbox ${h?'on':''}" id="chk-${k}" onclick="tglChk(this,'${k}')"></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600;color:#1A2332">${ACC[k].name}</div></div>
+      </div>
+      <div id="ket-${k}" style="display:${h?'none':'block'};padding:0 0 8px 35px">
+        <input type="text" placeholder="Alasan tidak hadir..." id="ki-${k}" value="${r.keterangan&&r.keterangan[k]?r.keterangan[k]:''}"/>
+      </div>`;
+    });
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Edit Data Rapat Selesai</div>
+    <span class="flabel">Kehadiran Koordinator</span>
+    <div>${chks}</div>
+    <span class="flabel">Tempat Rapat</span><input type="text" id="sr-tp" value="${r.tempat||''}" placeholder="Nama tempat..."/>
+    <span class="flabel">Waktu</span><select id="sr-wk">
+      ${['Pagi','Siang','Sore','Malam'].map(w=>`<option ${r.waktu===w?'selected':''}>${w}</option>`).join('')}
+    </select>
+    <span class="flabel">Jam Rapat</span><input type="text" id="sr-jm" value="${r.jam||''}" placeholder="Contoh: 09.00"/>
+    <span class="flabel">Topik yang Dibahas</span><textarea id="sr-db" placeholder="Poin-poin pembahasan...">${r.topik||''}</textarea>
+    <button class="btn btn-p" style="margin-top:20px" onclick="simpanEditSelesaiRakor(${id})">💾 Simpan Perubahan</button>
+    <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.simpanEditSelesaiRakor=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);if(!r)return;
+  r.tempat=document.getElementById('sr-tp').value||'—';
+  r.waktu=document.getElementById('sr-wk').value;
+  r.jam=document.getElementById('sr-jm').value||'—';
+  r.topik=document.getElementById('sr-db').value||'—';
+  KS.forEach(k=>{
+    const c=document.getElementById('chk-'+k);
+    r.kehadiran[k]=c&&c.classList.contains('on');
+    if(!r.kehadiran[k]){const inp=document.getElementById('ki-'+k);if(!r.keterangan)r.keterangan={};r.keterangan[k]=inp?inp.value:'';}
+  });
+  saveDB();closeM();rRakor();toast('✅ Data rapat diperbarui');
+}
+
+/* ====================================================
+   KUNJUNGAN
+   ==================================================== */
+function rKunj(){
+  const pg=document.getElementById('pg');
+  const list=CU.role==='admin'?DB.kunjungan:DB.kunjungan.filter(k=>k.koordUser===CU.username);
+  const filtered=cFilter==='semua'?list:list.filter(k=>k.status===cFilter);
+  let listH='';
+  [...filtered].sort((a,b)=>new Date(b.tanggal)-new Date(a.tanggal)).forEach(k=>{
+    const d=new Date(k.tanggal);
+    const ds=d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+    const kn=ACC[k.koordUser]?ACC[k.koordUser].name:'—';
+    const isMulti=k.ckIds&&k.ckIds.length>1;
+    const label=isMulti?`Grouping ${k.ckIds.length} CK · ${k.anggotaNama||'—'}`:k.ckName;
+    listH+=`<div class="row" onclick="kunjDetail(${k.id})">
+      <div class="row-ico ${k.status==='selesai'?'ico-g':'ico-a'}">${k.status==='selesai'?'🤝':'📌'}</div>
+      <div class="row-body">
+        <div class="row-title">${label}</div>
+        <div class="row-sub">${CU.role==='admin'?kn+' · ':''}${ds} · ${k.tempat||'—'}</div>
+      </div>
+      <div class="row-right"><span class="badge ${k.status==='selesai'?'bg':'ba'}">${k.status==='selesai'?'Selesai':'Rencana'}</span>${isMulti?`<span style="font-size:10px;color:var(--G);font-weight:700">${k.isGrouping?'Grouping':'Multi-CK'}</span>`:''}</div>
+    </div>`;
+  });
+  pg.innerHTML=`<div class="tag-row" style="padding-top:14px">
+    <button class="tag ${cFilter==='semua'?'on':''}" onclick="setFK('semua')">Semua</button>
+    <button class="tag ${cFilter==='rencana'?'on':''}" onclick="setFK('rencana')">Rencana</button>
+    <button class="tag ${cFilter==='selesai'?'on':''}" onclick="setFK('selesai')">Selesai</button>
+  </div>
+  <div style="background:#fff;border-radius:16px;margin:0 14px;overflow:hidden;border:.5px solid rgba(0,0,0,.07)">${listH||'<div class="empty">Belum ada kunjungan</div>'}</div>
+  <div class="fab-bar"><button class="fab" onclick="showTambahKunj()">＋</button></div>`;
+}
+window.setFK=(f)=>{cFilter=f;rKunj();}
+window.showTambahKunj=()=>{
+  const today=new Date().toISOString().split('T')[0];
+  let koordOpts=KS.map(k=>`<option value="${k}">${ACC[k].name}</option>`).join('');
+
+  /* Untuk koord: langsung list anggota mereka */
+  let angOpts='<option value="">— Pilih Anggota —</option>';
+  if(CU.role==='koord'){
+    (DB.anggota[CU.username]||[]).forEach(m=>{
+      angOpts+=`<option value="${m.id}">${m.nama}</option>`;
+    });
+  }
+
+  modal(`<div class="mhdl"></div>
+  <div class="mtitle">Tambah Kunjungan</div>
+  <div class="msub">Rencanakan kunjungan silaturahmi</div>
+  ${CU.role==='admin'?`<span class="flabel">Koordinator</span><select id="kj-k" onchange="updateAngOpts()">${koordOpts}</select>`:''}
+  <span class="flabel">Anggota TR</span>
+  <select id="kj-ang" onchange="updateCKMultiOpts()">${angOpts}</select>
+  <span class="flabel">Calon Kawan (CK) — bisa pilih lebih dari satu</span>
+  <div class="ck-multi-wrap" id="kj-ck-multi"><div style="font-size:12px;color:#8A9BB0;padding:4px;font-weight:500">Pilih anggota dahulu...</div></div>
+  <div class="grouping-effect" id="grouping-notif">✦ Semua CK anggota ini akan terkunjungi — CK Grouping mulai terbentuk!</div>
+  <span class="flabel">Tanggal</span><input type="date" id="kj-tgl" value="${today}"/>
+  <span class="flabel">Tempat</span><input type="text" id="kj-tp" placeholder="Nama tempat pertemuan..."/>
+  <span class="flabel">Waktu</span><select id="kj-wk"><option>Pagi</option><option>Siang</option><option>Sore</option><option>Malam</option></select>
+  <span class="flabel">Topik yang Akan Dibahas</span>
+  <textarea id="kj-db" placeholder="Tulis topik pembahasan..."></textarea>
+  <button class="btn btn-p" style="margin-top:20px" onclick="simpanKunjMulti()">💾 Simpan Rencana</button>
+  <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+
+  /* Init CK opts jika admin */
+  if(CU.role==='admin')updateAngOpts();
+}
+
+window.updateAngOpts=()=>{
+  const ku=document.getElementById('kj-k')?document.getElementById('kj-k').value:CU.username;
+  const angSel=document.getElementById('kj-ang');
+  if(!angSel)return;
+  const list=DB.anggota[ku]||[];
+  angSel.innerHTML='<option value="">— Pilih Anggota —</option>'+
+    list.map(m=>`<option value="${m.id}">${m.nama}</option>`).join('');
+  updateCKMultiOpts();
+}
+window.updateCKOpts=()=>{
+  const ku=document.getElementById('kj-k')?document.getElementById('kj-k').value:CU.username;
+  const angId=parseInt(document.getElementById('kj-ang')?document.getElementById('kj-ang').value:'');
+  const ckSel=document.getElementById('kj-ck-sel');
+  if(!ckSel)return;
+  const anggota=(DB.anggota[ku]||[]).find(m=>m.id===angId);
+  const ckList=anggota?anggota.ck||[]:[];
+  ckSel.innerHTML='<option value="">— Pilih CK —</option>'+
+    ckList.map(c=>`<option value="${c.id}">${c.nama} (${c.tahap||'T1'})</option>`).join('');
+}
+window.updateCKMultiOpts=()=>{
+  const ku=document.getElementById('kj-k')?document.getElementById('kj-k').value:CU.username;
+  const angId=parseInt(document.getElementById('kj-ang')?document.getElementById('kj-ang').value:'');
+  const wrap=document.getElementById('kj-ck-multi');
+  const notif=document.getElementById('grouping-notif');
+  if(!wrap)return;
+  const anggota=(DB.anggota[ku]||[]).find(m=>m.id===angId);
+  const ckList=anggota?anggota.ck||[]:[];
+  if(!ckList.length){wrap.innerHTML='<div style="font-size:12px;color:#8A9BB0;padding:4px;font-weight:500">Anggota ini belum memiliki CK</div>';return;}
+  wrap.innerHTML=ckList.map(c=>`<div class="ck-multi-item" onclick="toggleCKSelect(this,${c.id})">
+    <div class="chkbox" id="ckm-${c.id}"></div>
+    <div style="flex:1"><div style="font-size:13px;font-weight:600;color:#1A2332">${c.nama}</div><div style="font-size:11px;color:#7A8A9C;font-weight:500">${c.tahap||'T1'} — ${TAHAP_DESC[c.tahap||'T1']}</div></div>
+  </div>`).join('');
+  if(notif)notif.classList.remove('show');
+}
+window.toggleCKSelect=(el,cid)=>{
+  const chk=document.getElementById('ckm-'+cid);
+  if(!chk)return;
+  chk.classList.toggle('on');
+  /* Cek apakah semua CK dipilih */
+  const ku=document.getElementById('kj-k')?document.getElementById('kj-k').value:CU.username;
+  const angId=parseInt(document.getElementById('kj-ang').value);
+  const anggota=(DB.anggota[ku]||[]).find(m=>m.id===angId);
+  const ckList=anggota?anggota.ck||[]:[];
+  const selectedCount=ckList.filter(c=>document.getElementById('ckm-'+c.id)&&document.getElementById('ckm-'+c.id).classList.contains('on')).length;
+  const notif=document.getElementById('grouping-notif');
+  if(notif){
+    if(ckList.length>0&&selectedCount===ckList.length)notif.classList.add('show');
+    else notif.classList.remove('show');
+  }
+}
+window.simpanKunjMulti=()=>{
+  const ku=CU.role==='admin'&&document.getElementById('kj-k')?document.getElementById('kj-k').value:CU.username;
+  const angId=parseInt(document.getElementById('kj-ang').value);
+  if(!angId){toast('Pilih anggota TR terlebih dahulu');return;}
+  const anggota=(DB.anggota[ku]||[]).find(m=>m.id===angId);
+  if(!anggota){toast('Anggota tidak ditemukan');return;}
+  const ckList=anggota.ck||[];
+  const selectedCKs=ckList.filter(c=>{const el=document.getElementById('ckm-'+c.id);return el&&el.classList.contains('on');});
+  if(!selectedCKs.length){toast('Pilih minimal satu CK');return;}
+  const tgl=document.getElementById('kj-tgl').value;
+  const tempat=document.getElementById('kj-tp').value;
+  const waktu=document.getElementById('kj-wk').value;
+  const dibahas=document.getElementById('kj-db').value;
+  const isGrouping=selectedCKs.length===ckList.length&&ckList.length>1;
+  /* Simpan SATU entri kunjungan untuk semua CK yang dipilih */
+  const newId=Date.now();
+  const ckNameDisplay=selectedCKs.length===1?selectedCKs[0].nama:
+    selectedCKs.length===2?selectedCKs.map(c=>c.nama).join(' & '):(selectedCKs.slice(0,-1).map(c=>c.nama).join(', ')+' & '+selectedCKs[selectedCKs.length-1].nama);
+  DB.kunjungan.push({
+    id:newId,koordUser:ku,anggotaId:angId,anggotaNama:anggota.nama,
+    ckIds:selectedCKs.map(c=>c.id),
+    ckNames:selectedCKs.map(c=>c.nama),
+    ckName:ckNameDisplay,
+    tanggal:tgl,tempat,waktu,dibahas,
+    status:'rencana',
+    kehadiran:{},alasan:{},topikSesuai:null,topikTambahan:'',
+    isGrouping:selectedCKs.length>1,
+  });
+  saveDB();closeM();rKunj();
+  toast(`✅ ${selectedCKs.length>1?'Kunjungan grouping':'Kunjungan'} tersimpan${isGrouping?' · CK Grouping aktif!':''}`);
+}
+window.simpanKunj=()=>{
+  const ku=CU.role==='admin'&&document.getElementById('kj-k')?document.getElementById('kj-k').value:CU.username;
+  const angId=parseInt(document.getElementById('kj-ang').value);
+  const ckSelId=parseInt(document.getElementById('kj-ck-sel').value);
+  if(!angId){toast('Pilih anggota TR terlebih dahulu');return;}
+  if(!ckSelId){toast('Pilih CK terlebih dahulu');return;}
+  const anggota=(DB.anggota[ku]||[]).find(m=>m.id===angId);
+  if(!anggota){toast('Anggota tidak ditemukan');return;}
+  const ckObj=(anggota.ck||[]).find(c=>c.id===ckSelId);
+  if(!ckObj){toast('CK tidak ditemukan');return;}
+  DB.kunjungan.push({id:Date.now(),koordUser:ku,anggotaId:angId,anggotaNama:anggota.nama,ckId:ckSelId,ckName:ckObj.nama,
+    tanggal:document.getElementById('kj-tgl').value,
+    tempat:document.getElementById('kj-tp').value,
+    waktu:document.getElementById('kj-wk').value,
+    dibahas:document.getElementById('kj-db').value,
+    status:'rencana',kehadiran:{ck:null},alasan:'',topikSesuai:null,topikTambahan:''});
+  saveDB();closeM();rKunj();toast('✅ Kunjungan tersimpan');
+}
+window.kunjDetail=(id)=>{
+  const k=DB.kunjungan.find(x=>x.id===id);if(!k)return;
+  const d=new Date(k.tanggal);
+  const ds=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const kn=ACC[k.koordUser]?ACC[k.koordUser].name:'—';
+  const isOwner=CU.username===k.koordUser||CU.role==='admin';
+  const isMulti=k.ckIds&&k.ckIds.length>1;
+  if(k.status==='rencana'){
+    const anggotaInfo=k.anggotaNama?`<div class="irow"><span class="ikey">Anggota TR</span><span class="ival">${k.anggotaNama}</span></div>`:'';
+    let ckDisplay='';
+    if(isMulti){
+      ckDisplay=`<div style="font-size:11px;font-weight:700;color:#7A8A9C;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 6px">Calon Kawan (${k.ckIds.length} CK)</div>`;
+      k.ckNames.forEach((nm,i)=>{ckDisplay+=`<div class="irow"><span class="ikey">CK ${i+1}</span><span class="ival">${nm}</span></div>`;});
+    }
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">${isMulti?'Kunjungan Grouping':k.ckName}</div>
+    <span class="badge ba" style="margin:8px 0 14px;display:inline-block">📌 Rencana Kunjungan${isMulti?' · '+k.ckIds.length+' CK':''}</span>
+    <div class="irow"><span class="ikey">Koordinator</span><span class="ival">${kn}</span></div>
+    ${anggotaInfo}
+    <div class="irow"><span class="ikey">Tanggal</span><span class="ival">${ds}</span></div>
+    <div class="irow"><span class="ikey">Tempat</span><span class="ival">${k.tempat||'—'}</span></div>
+    <div class="irow"><span class="ikey">Waktu</span><span class="ival">${k.waktu}</span></div>
+    ${ckDisplay}
+    ${k.dibahas?`<div style="background:#F7F9FC;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;color:#1A2332;line-height:1.65;font-weight:500">📋 ${k.dibahas}</div>`:''}
+    ${isOwner?`<button class="btn btn-p" onclick="editKunj(${id})">✅ Tandai Selesai & Isi Laporan</button>
+    <button class="btn btn-o" style="margin-top:8px" onclick="editPlanKunj(${id})">✏️ Edit Rencana</button>
+    <button class="btn btn-d" style="margin-top:8px" onclick="hapusKunj(${id})">Hapus</button>`:''}
+    <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Tutup</button>`);
+  }else{
+    /* Status selesai — tampilkan detail lengkap */
+    const anggotaInfo=k.anggotaNama?`<div class="irow"><span class="ikey">Anggota TR</span><span class="ival">${k.anggotaNama}</span></div>`:'';
+    const topikInfo=k.topikSesuai===true?'✅ Sesuai rencana':(k.topikSesuai===false?'⚠️ Ada perubahan':'—');
+    /* Tampilkan kehadiran tiap CK */
+    let ckHadirDisplay='';
+    if(isMulti){
+      ckHadirDisplay=`<div style="font-size:11px;font-weight:700;color:#7A8A9C;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 6px">Kehadiran CK</div>`;
+      k.ckNames.forEach((nm,i)=>{
+        const cid=k.ckIds[i];
+        const hadir=k.kehadiran&&k.kehadiran[cid]!==false&&k.kehadiran[cid]!==undefined?true:k.kehadiran[cid];
+        const alasan=k.alasan&&k.alasan[cid]?k.alasan[cid]:'';
+        ckHadirDisplay+=`<div class="irow" style="align-items:flex-start"><div style="display:flex;align-items:center;gap:6px"><span>${hadir?'✅':'❌'}</span><span class="ikey">${nm}</span></div>${!hadir&&alasan?`<span class="ival" style="color:var(--R)">${alasan}</span>`:''}</div>`;
+      });
+    }else{
+      const ckHadir=k.kehadiran&&k.kehadiran.ck!==false&&k.kehadiran.ck!==null&&k.kehadiran.ck!==undefined;
+      ckHadirDisplay=`<div class="irow"><span class="ikey">CK Hadir</span><span class="ival">${ckHadir?'✅ Hadir':'❌ Tidak Hadir'}</span></div>`;
+      if(!ckHadir&&k.alasan)ckHadirDisplay+=`<div class="irow"><span class="ikey">Alasan</span><span class="ival" style="color:var(--R)">${typeof k.alasan==='string'?k.alasan:''}</span></div>`;
+    }
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">${isMulti?'Kunjungan Grouping':k.ckName}</div>
+    <span class="badge bg" style="margin:8px 0 14px;display:inline-block">🤝 Kunjungan Selesai${isMulti?' · '+k.ckIds.length+' CK':''}</span>
+    <div class="irow"><span class="ikey">Koordinator</span><span class="ival">${kn}</span></div>
+    ${anggotaInfo}
+    <div class="irow"><span class="ikey">Tanggal</span><span class="ival">${ds}</span></div>
+    <div class="irow"><span class="ikey">Tempat</span><span class="ival">${k.tempat||'—'}</span></div>
+    <div class="irow"><span class="ikey">Waktu</span><span class="ival">${k.waktu}</span></div>
+    ${ckHadirDisplay}
+    <div class="irow"><span class="ikey">Topik</span><span class="ival">${topikInfo}</span></div>
+    ${k.dibahas?`<div style="background:#F7F9FC;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;color:#1A2332;line-height:1.65;font-weight:500">📋 ${k.dibahas}</div>`:''}
+    ${k.topikTambahan?`<div style="background:#E8F5E9;border-radius:12px;padding:12px;margin:0 0 10px;font-size:13px;color:#1B5E20;line-height:1.65;font-weight:500">➕ Topik Tambahan: ${k.topikTambahan}</div>`:''}
+    <div style="background:#FFF3E0;border-radius:12px;padding:12px;margin:8px 0 14px;font-size:13px;color:#E65100;font-weight:600;line-height:1.7">
+      📸 Jangan lupa kirim dokumentasi kegiatan ke grup WhatsApp ya!
+    </div>
+    <button class="btn btn-wa" onclick="kirimWAGambar(${id})">📲 Kirim Laporan ke WhatsApp</button>
+    ${CU.role==='admin'?`<button class="btn btn-o" style="margin-top:8px" onclick="editKunjSelesai(${id})">✏️ Edit Laporan</button>
+    <button class="btn btn-d" style="margin-top:8px" onclick="hapusKunj(${id})">🗑 Hapus</button>`:''}
+    <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Tutup</button>`);
+  }
+}
+window.editKunj=(id)=>{
+  const k=DB.kunjungan.find(x=>x.id===id);closeM();
+  setTimeout(()=>{
+    const isMulti=k.ckIds&&k.ckIds.length>1;
+    let kehadiranSection='';
+    if(isMulti){
+      kehadiranSection=`<div style="font-size:11px;font-weight:700;color:#7A8A9C;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Kehadiran per CK</div>`;
+      k.ckIds.forEach((cid,i)=>{
+        const nm=k.ckNames[i];
+        const hadirPrev=k.kehadiran&&k.kehadiran[cid]!==false&&k.kehadiran[cid]!==undefined;
+        const alasanPrev=k.alasan&&k.alasan[cid]?k.alasan[cid]:'';
+        kehadiranSection+=`<div class="chk-row">
+          <div class="chkbox ${hadirPrev?'on':''}" id="ck-hadir-${cid}" onclick="tglCKHadirMulti(this,${cid})"></div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:600;color:#1A2332">${nm} hadir</div></div>
+        </div>
+        <div id="ck-alasan-${cid}" style="display:${hadirPrev?'none':'block'};padding:0 0 8px 35px">
+          <input type="text" id="ek-alasan-${cid}" placeholder="Alasan tidak hadir..." value="${alasanPrev}"/>
+        </div>`;
+      });
+    }else{
+      const ckHadir=k.kehadiran&&k.kehadiran.ck!==false&&k.kehadiran.ck!==null&&k.kehadiran.ck!==undefined;
+      kehadiranSection=`<div class="chk-row">
+        <div class="chkbox ${ckHadir?'on':''}" id="ck-hadir-chk" onclick="tglCKHadir(this)"></div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600;color:#1A2332">${k.ckName} (CK) hadir</div></div>
+      </div>
+      <div id="ck-alasan-wrap" style="display:${ckHadir?'none':'block'};padding:0 0 8px 35px">
+        <input type="text" id="ek-alasan" placeholder="Alasan tidak hadir..." value="${typeof k.alasan==='string'?k.alasan:k.alasan&&k.alasan.ck?k.alasan.ck:''}"/>
+      </div>`;
+    }
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Laporan Kunjungan</div>
+    <div class="msub">${isMulti?`Grouping ${k.ckIds.length} CK · TR: ${k.anggotaNama||'—'}`:`CK: <strong>${k.ckName}</strong>${k.anggotaNama?' · TR: '+k.anggotaNama:''}`}</div>
+    <span class="flabel">Tanggal</span>
+    <input type="date" id="ek-tgl" value="${k.tanggal}"/>
+    <span class="flabel">Tempat</span>
+    <input type="text" id="ek-tp" value="${k.tempat||''}"/>
+    <span class="flabel">Waktu</span>
+    <select id="ek-wk">
+      <option ${k.waktu==='Pagi'?'selected':''}>Pagi</option>
+      <option ${k.waktu==='Siang'?'selected':''}>Siang</option>
+      <option ${k.waktu==='Sore'?'selected':''}>Sore</option>
+      <option ${k.waktu==='Malam'?'selected':''}>Malam</option>
+    </select>
+    <div class="msep"></div>
+    <div style="font-size:14px;font-weight:700;color:#1A2332;margin-bottom:8px">Kehadiran</div>
+    ${kehadiranSection}
+    <div class="msep"></div>
+    <div style="font-size:14px;font-weight:700;color:#1A2332;margin-bottom:8px">Topik</div>
+    <div class="chk-row">
+      <div class="chkbox ${k.topikSesuai===true?'on':''}" id="topik-sesuai-chk" onclick="tglTopikSesuai(this)"></div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:600;color:#1A2332">Topik sesuai rencana</div>
+        ${k.dibahas?`<div style="font-size:12px;color:#7A8A9C;margin-top:2px">"${k.dibahas.substring(0,50)}${k.dibahas.length>50?'...':''}"</div>`:''}
+      </div>
+    </div>
+    <span class="flabel">Yang Dibahas / Catatan</span>
+    <textarea id="ek-db" placeholder="Poin-poin yang dibahas...">${k.dibahas||''}</textarea>
+    <span class="flabel">Topik Tambahan (jika ada)</span>
+    <input type="text" id="ek-topik-plus" placeholder="Topik di luar rencana..." value="${k.topikTambahan||''}"/>
+    <div style="background:#FFF3E0;border-radius:12px;padding:12px;margin:14px 0 6px;font-size:13px;color:#E65100;font-weight:600;line-height:1.7">
+      📸 Jangan lupa kirim dokumentasi kegiatan ke grup WhatsApp ya!
+    </div>
+    <button class="btn btn-p" style="margin-top:8px" onclick="selesaiKunj(${id})">✅ Tandai Selesai</button>
+    <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.tglCKHadirMulti=(el,cid)=>{
+  el.classList.toggle('on');
+  const wrap=document.getElementById('ck-alasan-'+cid);
+  if(wrap)wrap.style.display=el.classList.contains('on')?'none':'block';
+}
+window.tglCKHadir=(el)=>{
+  el.classList.toggle('on');
+  const wrap=document.getElementById('ck-alasan-wrap');
+  if(wrap)wrap.style.display=el.classList.contains('on')?'none':'block';
+}
+window.tglTopikSesuai=(el)=>{el.classList.toggle('on');}
+window.selesaiKunj=(id)=>{
+  const k=DB.kunjungan.find(x=>x.id===id);
+  k.tanggal=document.getElementById('ek-tgl').value;
+  k.tempat=document.getElementById('ek-tp').value;
+  k.waktu=document.getElementById('ek-wk').value;
+  k.dibahas=document.getElementById('ek-db').value;
+  const isMulti=k.ckIds&&k.ckIds.length>1;
+  if(isMulti){
+    k.kehadiran={};k.alasan={};
+    k.ckIds.forEach(cid=>{
+      const el=document.getElementById('ck-hadir-'+cid);
+      const hadir=el?el.classList.contains('on'):true;
+      k.kehadiran[cid]=hadir;
+      if(!hadir){const inp=document.getElementById('ek-alasan-'+cid);k.alasan[cid]=inp?inp.value:'';}
+    });
+  }else{
+    const ckHadirEl=document.getElementById('ck-hadir-chk');
+    k.kehadiran={ck:ckHadirEl?ckHadirEl.classList.contains('on'):true};
+    k.alasan=document.getElementById('ek-alasan')?document.getElementById('ek-alasan').value:'';
+  }
+  const topikSesuaiEl=document.getElementById('topik-sesuai-chk');
+  k.topikSesuai=topikSesuaiEl?topikSesuaiEl.classList.contains('on'):null;
+  k.topikTambahan=document.getElementById('ek-topik-plus')?document.getElementById('ek-topik-plus').value:'';
+  k.status='selesai';
+  recalcMonthlyPoin();
+  saveDB();closeM();rKunj();
+  setTimeout(()=>kunjDetail(id),250);
+  toast('✅ Kunjungan selesai');
+}
+window.hapusKunj=(id)=>{DB.kunjungan=DB.kunjungan.filter(k=>k.id!==id);saveDB();closeM();rKunj();}
+window.editPlanKunj=(id)=>{
+  const k=DB.kunjungan.find(x=>x.id===id);if(!k)return;
+  closeM();
+  setTimeout(()=>{
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Edit Rencana Kunjungan</div>
+    <div class="msub">CK: <strong>${k.ckName}</strong></div>
+    <span class="flabel">Tanggal</span>
+    <input type="date" id="epk-tgl" value="${k.tanggal}"/>
+    <span class="flabel">Tempat</span>
+    <input type="text" id="epk-tp" value="${k.tempat||''}" placeholder="Nama tempat pertemuan..."/>
+    <span class="flabel">Waktu</span>
+    <select id="epk-wk">
+      ${['Pagi','Siang','Sore','Malam'].map(w=>`<option ${k.waktu===w?'selected':''}>${w}</option>`).join('')}
+    </select>
+    <span class="flabel">Topik yang Akan Dibahas</span>
+    <textarea id="epk-db" placeholder="Tulis topik pembahasan...">${k.dibahas||''}</textarea>
+    <button class="btn btn-p" style="margin-top:20px" onclick="simpanEditPlanKunj(${id})">💾 Simpan Perubahan</button>
+    <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.simpanEditPlanKunj=(id)=>{
+  const k=DB.kunjungan.find(x=>x.id===id);if(!k)return;
+  k.tanggal=document.getElementById('epk-tgl').value;
+  k.tempat=document.getElementById('epk-tp').value;
+  k.waktu=document.getElementById('epk-wk').value;
+  k.dibahas=document.getElementById('epk-db').value;
+  saveDB();closeM();rKunj();toast('✅ Rencana kunjungan diperbarui');
+}
+window.editKunjSelesai=(id)=>{
+  /* Same as editKunj but for completed visits - admin can edit */
+  editKunj(id);
+}
+
+/* ====================================================
+   KONDISI TIM
+   ==================================================== */
+function rKondisi(){
+  if(CU.role==='admin'){renderAdminKondisi();}
+  else{renderKoordKondisi();}
+}
+
+/* ---- KOORDINATOR: lihat anggota tim sendiri ---- */
+function renderKoordKondisi(){
+  const at=DB.anggota[CU.username]||[];
+  let html='';
+  if(!at.length){
+    html='<div class="empty">Belum ada anggota tim.<br>Menunggu admin menambahkan data.</div>';
+  }else{
+    at.forEach((m,i)=>{
+      html+=buildAngCard(m,i,CU.username,false);
+    });
+  }
+  document.getElementById('pg').innerHTML=`<div class="stitle">Anggota Tim Saya</div>${html}<div style="height:16px"></div>`;
+}
+
+/* ---- ADMIN: tab rekap ---- */
+function renderAdminKondisi(){
+  const pg=document.getElementById('pg');
+  const tabs=[
+    {id:'anggota',label:'👥 Anggota'},
+    {id:'rakor',label:'📅 Rencana Rapat'},
+    {id:'rakor-done',label:'✅ Rapat Selesai'},
+    {id:'kunj',label:'📌 Rencana Kunjungan'},
+    {id:'kunj-done',label:'🤝 Kunjungan Selesai'},
+    {id:'akun',label:'⚙️ Akun'},
+  ];
+  let tabHtml=`<div class="rtab-row">`;
+  tabs.forEach(t=>{tabHtml+=`<button class="rtab ${cAdminTab===t.id?'on':''}" onclick="switchAdminTab('${t.id}')">${t.label}</button>`;});
+  tabHtml+=`</div>`;
+
+  let contentHtml='';
+
+  if(cAdminTab==='akun'){
+    /* Kelola akun koordinator */
+    let rows='';
+    KS.forEach((ku,i)=>{
+      const a=ACC[ku];
+      rows+=`<div class="prow">
+        <div class="av av-m ${AVC[i%8]}">${a.init}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:700;color:#1A2332">${a.name}</div>
+          <div style="font-size:12px;color:#7A8A9C;margin-top:2px;font-weight:500">Username: <strong>${ku}</strong></div>
+        </div>
+        <button class="btn-ghost" style="padding:7px 12px;font-size:13px" onclick="editAkun('${ku}')">✏️ Edit</button>
+      </div>`;
+    });
+    contentHtml=`<div class="card">${rows}</div>
+    <div style="padding:0 14px 16px"><button class="btn btn-p" onclick="formTambahKoord()">＋ Tambah Koordinator Baru</button></div>`;
+  } else if(cAdminTab==='anggota'){
+    /* Performa + daftar anggota per koordinator */
+    let rows='';
+    KS.forEach((ku,i)=>{
+      const at=DB.anggota[ku]||[];
+      const ck=at.reduce((s,m)=>s+(m.ck||[]).length,0);
+      const rp=DB.rakor.filter(r=>r.status==='selesai'&&r.kehadiran[ku]).length;
+      const kp=DB.kunjungan.filter(k=>k.status==='selesai'&&k.koordUser===ku).length;
+      const pct=Math.min(Math.round((rp+kp)/8*100),100);
+      rows+=`<div class="prow" style="cursor:pointer" onclick="showKoordPanel('${ku}')">
+        <div class="av av-m ${AVC[i]}">${ACC[ku].init}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="font-size:14px;font-weight:700;color:#1A2332">${ACC[ku].name}</span>
+            <span style="font-size:12px;color:var(--G);font-weight:700">${rp+kp} poin</span>
+          </div>
+          <div style="font-size:11px;color:#7A8A9C;margin:2px 0 5px;font-weight:500">${at.length} anggota · ${ck} CK · Rakor ${rp} · Kunj ${kp}</div>
+          <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+        </div>
+        <span style="color:#C0CAD4;font-size:18px;margin-left:8px">›</span>
+      </div>`;
+    });
+    contentHtml=`<div class="card">${rows}</div>`;
+  }else if(cAdminTab==='rakor'){
+    const list=DB.rakor.filter(r=>r.status==='rencana').sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal));
+    if(!list.length){contentHtml='<div class="empty">Belum ada rencana rapat</div>';}
+    else list.forEach(r=>{
+      const ds=new Date(r.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+      const pembuat=ACC[r.pembuatUser]?ACC[r.pembuatUser].name:'—';
+      contentHtml+=`<div class="rk-card">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div class="rk-title">📅 Rapat ${ds}</div><span class="badge ba">Rencana</span></div>
+        <div class="rk-sub">Oleh: ${pembuat}${r.tempat?' · '+r.tempat:''}</div>
+        ${r.topik?`<div style="font-size:12px;color:#5C6E84;margin-top:4px;font-weight:500">${r.topik.substring(0,70)}${r.topik.length>70?'...':''}</div>`:''}
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px" onclick="rakorDetail(${r.id})">Lihat</button>
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px" onclick="editPlanRakor(${r.id})">✏️ Edit</button>
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px;color:var(--R);border-color:var(--RL)" onclick="konfirmHapusRakor(${r.id})">🗑 Hapus</button>
+        </div>
+      </div>`;
+    });
+  }else if(cAdminTab==='rakor-done'){
+    const list=DB.rakor.filter(r=>r.status==='selesai').sort((a,b)=>new Date(b.tanggal)-new Date(a.tanggal));
+    if(!list.length){contentHtml='<div class="empty">Belum ada rapat yang selesai</div>';}
+    else list.forEach(r=>{
+      const ds=new Date(r.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+      const hadir=KS.filter(k=>r.kehadiran[k]).length;
+      let totalAng=0,hadirAng=0;
+      KS.forEach(ku=>{(DB.anggota[ku]||[]).forEach(m=>{totalAng++;if(r.kehadiran&&r.kehadiran[`anggota_${m.id}`])hadirAng++;});});
+      contentHtml+=`<div class="rk-card">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div class="rk-title">✅ Rapat ${ds}</div><span class="badge bg">Selesai</span></div>
+        <div class="rk-sub">${r.tempat||'—'} · ${r.jam||'—'} WIB</div>
+        <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap"><span class="badge bb">${hadir}/${KS.length} koordinator</span>${totalAng?`<span class="badge bp">${hadirAng}/${totalAng} anggota</span>`:''}</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px" onclick="rakorDetail(${r.id})">Lihat</button>
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px" onclick="editSelesaiRakor(${r.id})">✏️ Edit</button>
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px;color:var(--R);border-color:var(--RL)" onclick="konfirmHapusRakor(${r.id})">🗑 Hapus</button>
+        </div>
+      </div>`;
+    });
+  }else if(cAdminTab==='kunj'){
+    const list=DB.kunjungan.filter(k=>k.status==='rencana').sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal));
+    if(!list.length){contentHtml='<div class="empty">Belum ada rencana kunjungan</div>';}
+    else list.forEach(k=>{
+      const ds=new Date(k.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+      const kn=ACC[k.koordUser]?ACC[k.koordUser].name:'—';
+      contentHtml+=`<div class="rk-card">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div class="rk-title">📌 ${k.ckName}</div><span class="badge ba">Rencana</span></div>
+        <div class="rk-sub">${kn} · ${ds}</div>
+        ${k.tempat?`<div style="font-size:12px;color:#5C6E84;margin-top:3px;font-weight:500">📍 ${k.tempat} · ${k.waktu}</div>`:''}
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px" onclick="kunjDetail(${k.id})">Lihat</button>
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px" onclick="editPlanKunj(${k.id})">✏️ Edit</button>
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px;color:var(--R);border-color:var(--RL)" onclick="konfirmHapusKunj(${k.id})">🗑 Hapus</button>
+        </div>
+      </div>`;
+    });
+  }else if(cAdminTab==='kunj-done'){
+    const list=DB.kunjungan.filter(k=>k.status==='selesai').sort((a,b)=>new Date(b.tanggal)-new Date(a.tanggal));
+    if(!list.length){contentHtml='<div class="empty">Belum ada kunjungan yang selesai</div>';}
+    else list.forEach(k=>{
+      const ds=new Date(k.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+      const kn=ACC[k.koordUser]?ACC[k.koordUser].name:'—';
+      contentHtml+=`<div class="rk-card">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div class="rk-title">🤝 ${k.ckName}</div><span class="badge bg">Selesai</span></div>
+        <div class="rk-sub">${kn} · ${ds}</div>
+        ${k.tempat?`<div style="font-size:12px;color:#5C6E84;margin-top:3px;font-weight:500">📍 ${k.tempat} · ${k.waktu}</div>`:''}
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px" onclick="kunjDetail(${k.id})">Lihat</button>
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px" onclick="editKunjSelesai(${k.id})">✏️ Edit</button>
+          <button class="btn-ghost" style="font-size:12px;padding:6px 10px;color:var(--R);border-color:var(--RL)" onclick="konfirmHapusKunj(${k.id})">🗑 Hapus</button>
+        </div>
+      </div>`;
+    });
+  }
+
+  let fabHtml='';
+  if(cAdminTab==='anggota') fabHtml=`<div class="fab-bar"><button class="fab" onclick="showAddAnggotaAdmin()">＋</button></div>`;
+
+  pg.innerHTML=`${tabHtml}<div style="padding-top:4px;padding-bottom:${cAdminTab==='anggota'?'0':'16px'}">${contentHtml}</div>${fabHtml}`;
+}
+window.switchAdminTab=(tab)=>{cAdminTab=tab;renderAdminKondisi();}
+window.konfirmHapusRakor=(id)=>{
+  const r=DB.rakor.find(x=>x.id===id);if(!r)return;
+  const ds=new Date(r.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  modal(`<div class="mhdl"></div>
+  <div class="mtitle">Hapus Rapat?</div>
+  <div class="msub">Rapat ${ds} akan dihapus permanen dan tidak bisa dikembalikan.</div>
+  <button class="btn btn-d" style="margin-top:20px" onclick="hapusRakor(${id});renderAdminKondisi()">🗑 Ya, Hapus</button>
+  <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Batal</button>`);
+}
+window.konfirmHapusKunj=(id)=>{
+  const k=DB.kunjungan.find(x=>x.id===id);if(!k)return;
+  modal(`<div class="mhdl"></div>
+  <div class="mtitle">Hapus Kunjungan?</div>
+  <div class="msub">Kunjungan ke <strong>${k.ckName}</strong> akan dihapus permanen.</div>
+  <button class="btn btn-d" style="margin-top:20px" onclick="hapusKunjAdmin(${id})">🗑 Ya, Hapus</button>
+  <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Batal</button>`);
+}
+window.hapusKunjAdmin=(id)=>{DB.kunjungan=DB.kunjungan.filter(k=>k.id!==id);saveDB();closeM();renderAdminKondisi();toast('Kunjungan dihapus');}
+
+/* ====================================================
+   KELOLA AKUN KOORDINATOR (admin only)
+   ==================================================== */
+window.editAkun=(ku)=>{
+  const a=ACC[ku];
+  modal(`<div class="mhdl"></div>
+  <div class="mtitle">Edit Akun Koordinator</div>
+  <div class="msub">Username: <strong>${ku}</strong></div>
+  <span class="flabel">Nama Lengkap</span>
+  <input type="text" id="ea-name" value="${a.name}" placeholder="Nama koordinator..."/>
+  <span class="flabel">Username Baru (kosongkan jika tidak diubah)</span>
+  <input type="text" id="ea-user" value="${ku}" placeholder="username (huruf kecil, tanpa spasi)..." autocapitalize="none"/>
+  <span class="flabel">Password Baru (kosongkan jika tidak diubah)</span>
+  <input type="password" id="ea-pass" placeholder="Password baru..."/>
+  <button class="btn btn-p" style="margin-top:20px" onclick="simpanEditAkun('${ku}')">💾 Simpan Perubahan</button>
+  <button class="btn btn-d" style="margin-top:8px" onclick="hapusAkun('${ku}')">🗑 Hapus Koordinator</button>
+  <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Batal</button>`);
+}
+window.simpanEditAkun=(kuLama)=>{
+  const nama=document.getElementById('ea-name').value.trim();
+  const userBaru=document.getElementById('ea-user').value.trim().toLowerCase();
+  const passBaru=document.getElementById('ea-pass').value;
+  if(!nama){toast('Nama wajib diisi');return;}
+  if(!userBaru){toast('Username wajib diisi');return;}
+  if(userBaru!==kuLama&&ACC[userBaru]){toast('Username sudah dipakai');return;}
+  /* Buat inisial dari nama */
+  const init=nama.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const passAkhir=passBaru||ACC[kuLama].pass;
+  const dataAkun={pass:passAkhir,role:'koord',name:nama,init};
+  if(userBaru!==kuLama){
+    /* Pindahkan username */
+    delete ACC[kuLama];
+    const idx=KS.indexOf(kuLama);
+    if(idx>-1)KS[idx]=userBaru;
+    ACC[userBaru]={...dataAkun};
+    /* Pindahkan data anggota */
+    if(DB.anggota[kuLama]){DB.anggota[userBaru]=DB.anggota[kuLama];delete DB.anggota[kuLama];}
+    /* Pindahkan referensi kunjungan */
+    DB.kunjungan.forEach(k=>{if(k.koordUser===kuLama)k.koordUser=userBaru;});
+    /* Update DB.accounts */
+    if(DB.accounts[kuLama])delete DB.accounts[kuLama];
+    DB.accounts[userBaru]={...dataAkun};
+  }else{
+    ACC[kuLama]={...dataAkun};
+    DB.accounts[kuLama]={...dataAkun};
+  }
+  saveDB();closeM();renderAdminKondisi();toast('✅ Akun diperbarui');
+}
+window.hapusAkun=(ku)=>{
+  if(!confirm('Yakin hapus koordinator '+ACC[ku].name+'? Data anggotanya akan hilang.'))return;
+  const idx=KS.indexOf(ku);
+  if(idx>-1)KS.splice(idx,1);
+  delete ACC[ku];
+  delete DB.anggota[ku];
+  /* Normalisasi _deleted ke array bersih (Firebase bisa mengubah array jadi object) */
+  if(!DB.accounts._deleted){
+    DB.accounts._deleted=[];
+  }else if(!Array.isArray(DB.accounts._deleted)){
+    DB.accounts._deleted=Object.values(DB.accounts._deleted);
+  }
+  /* Tambahkan ke daftar hapus hanya jika belum ada */
+  if(!DB.accounts._deleted.includes(ku))DB.accounts._deleted.push(ku);
+  if(DB.accounts[ku])delete DB.accounts[ku];
+  saveDB();closeM();renderAdminKondisi();toast('Koordinator dihapus');
+}
+window.formTambahKoord=()=>{
+  /* Cari username baru yang belum dipakai dan bukan di _deleted */
+  const deleted=Array.isArray(DB.accounts._deleted)?DB.accounts._deleted:Object.values(DB.accounts._deleted||{});
+  let num=1;
+  while(ACC['koord'+num]||deleted.includes('koord'+num))num++;
+  const defaultKey='koord'+num;
+  modal(`<div class="mhdl"></div>
+  <div class="mtitle">Tambah Koordinator Baru</div>
+  <span class="flabel">Nama Lengkap</span>
+  <input type="text" id="nk-name" placeholder="Nama koordinator..."/>
+  <span class="flabel">Username</span>
+  <input type="text" id="nk-user" value="${defaultKey}" placeholder="username (huruf kecil, tanpa spasi)..." autocapitalize="none"/>
+  <span class="flabel">Password</span>
+  <input type="password" id="nk-pass" placeholder="Buat password..."/>
+  <button class="btn btn-p" style="margin-top:20px" onclick="simpanKoordBaru()">✅ Tambah Koordinator</button>
+  <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Batal</button>`);
+}
+window.simpanKoordBaru=()=>{
+  const nama=document.getElementById('nk-name').value.trim();
+  const user=document.getElementById('nk-user').value.trim().toLowerCase();
+  const pass=document.getElementById('nk-pass').value;
+  if(!nama||!user||!pass){toast('Semua kolom wajib diisi');return;}
+  if(ACC[user]){toast('Username sudah dipakai');return;}
+  if(!/^[a-z0-9_]+$/.test(user)){toast('Username hanya huruf kecil dan angka');return;}
+  const init=nama.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const dataAkun={pass,role:'koord',name:nama,init};
+  ACC[user]={...dataAkun};
+  KS.push(user);
+  if(!DB.anggota[user])DB.anggota[user]=[];
+  DB.accounts[user]={...dataAkun};
+  saveDB();closeM();renderAdminKondisi();toast(`✅ Koordinator ${nama} ditambahkan`);
+}
+
+/* ====================================================
+   HELPER: BUILD ANGGOTA CARD (koordinator & admin panel)
+   ==================================================== */
+function tahapBadge(t){return`<span class="badge t-${t}">${t}</span>`;}
+
+function buildAngCard(m,i,ku,adminMode){
+  const ckList=m.ck||[];
+  const isGroup=ckList.length>=4;
+  let ckHtml='';
+  ckList.forEach((c,ci)=>{
+    const lv=c.lastVisit?new Date(c.lastVisit).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'-';
+    ckHtml+=`<div class="ck-item">
+      <div class="ck-item-hdr">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:700;color:#1A2332">${c.nama}</div>
+          <div style="font-size:11px;color:#7A8A9C;margin-top:2px;font-weight:500">Terakhir: ${lv}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          ${tahapBadge(c.tahap||'T1')}
+          ${adminMode?`<button class="btn-ghost" style="padding:5px 9px;font-size:12px" onclick="editCK('${ku}',${m.id},${c.id})">✏️</button>
+          <button class="btn-ghost" style="padding:5px 9px;font-size:12px;color:var(--R);border-color:var(--RL)" onclick="hapusCK('${ku}',${m.id},${c.id})">✕</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  });
+  return`<div class="ang-card">
+    <div class="ang-card-hdr">
+      <div class="av av-m ${AVC[i%8]}">${m.nama.split(' ').map(x=>x[0]).slice(0,2).join('')}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <span style="font-size:15px;font-weight:700;color:#1A2332">${m.nama}</span>
+          ${isGroup?'<span class="ck-grouping">✦ CK Grouping</span>':''}
+        </div>
+        <div style="font-size:12px;color:#7A8A9C;margin-top:2px;font-weight:500">${ckList.length} Calon Kawan</div>
+      </div>
+      ${adminMode?`<div style="display:flex;gap:6px">
+        <button class="btn-ghost" style="padding:6px 10px;font-size:12px" onclick="editAnggota('${ku}',${m.id})">Edit</button>
+        <button class="btn-ghost" style="padding:6px 10px;font-size:12px;color:var(--R);border-color:var(--RL)" onclick="hapusAnggota('${ku}',${m.id})">Hapus</button>
+      </div>`:''}
+    </div>
+    <div class="ang-ck-wrap">
+      ${ckHtml||'<div style="font-size:12px;color:#8A9BB0;padding:6px 0;font-weight:500">Belum ada CK</div>'}
+      ${adminMode?`<button onclick="formTambahCK('${ku}',${m.id})" style="margin-top:6px;background:var(--GL);color:var(--GD);border:none;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:700;font-family:var(--font);cursor:pointer;width:100%;text-align:center">＋ Tambah CK</button>`:''}
+    </div>
+    ${m.catatan?`<div style="margin-top:10px;font-size:12px;background:#F7F9FC;border-radius:10px;padding:9px;color:#7A8A9C;line-height:1.65;font-weight:500">${m.catatan}</div>`:''}
+  </div>`;
+}
+
+/* ====================================================
+   KOORDINATOR PANEL (dari admin)
+   ==================================================== */
+window.showKoordPanel=(ku)=>{
+  const at=DB.anggota[ku]||[];
+  let html='';
+  at.forEach((m,i)=>{html+=buildAngCard(m,i,ku,true);});
+  if(!html)html='<div class="empty" style="padding:20px">Belum ada anggota tim.</div>';
+  modal(`<div class="mhdl"></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+    <div class="av av-l ${AVC[KS.indexOf(ku)]}">${ACC[ku].init}</div>
+    <div><div class="mtitle">${ACC[ku].name}</div><div class="msub">${at.length} anggota · ${at.reduce((s,m)=>s+(m.ck||[]).length,0)} CK terdaftar</div></div>
+  </div>
+  <div style="max-height:55vh;overflow-y:auto;padding-bottom:4px">${html}</div>
+  <div class="msep"></div>
+  <button class="btn btn-p" onclick="formTambahAnggota('${ku}')">＋ Tambah Anggota Tim</button>
+  <button class="btn btn-o" onclick="closeM()">Tutup</button>`);
+}
+
+/* ====================================================
+   CRUD ANGGOTA (admin only)
+   ==================================================== */
+window.showAddAnggotaAdmin=()=>{
+  let kOpts='';KS.forEach((k,i)=>{kOpts+=`<option value="${k}">${ACC[k].name}</option>`;});
+  modal(`<div class="mhdl"></div>
+  <div class="mtitle">Tambah Anggota Tim</div>
+  <span class="flabel">Koordinator</span><select id="ta-ku">${kOpts}</select>
+  <span class="flabel">Nama Lengkap Anggota (TR)</span><input type="text" id="ta-nm" placeholder="Nama lengkap..."/>
+  <span class="flabel">Catatan</span><textarea id="ta-cat" placeholder="Catatan kondisi (opsional)..." style="min-height:56px"></textarea>
+  <button class="btn btn-p" style="margin-top:20px" onclick="simpanAnggotaAdmin()">Simpan &amp; Kirim ke Koordinator</button>
+  <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+}
+window.simpanAnggotaAdmin=()=>{
+  const ku=document.getElementById('ta-ku').value;
+  const nm=document.getElementById('ta-nm').value.trim();
+  if(!nm){toast('Nama anggota wajib diisi');return;}
+  if(!DB.anggota[ku])DB.anggota[ku]=[];
+  DB.anggota[ku].push({id:Date.now(),nama:nm,catatan:document.getElementById('ta-cat').value,ck:[]});
+  saveDB();closeM();renderAdminKondisi();toast(`✅ Anggota ditambahkan ke ${ACC[ku].name}`);
+}
+
+window.formTambahAnggota=(ku)=>{
+  closeM();
+  setTimeout(()=>{
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Tambah Anggota Tim</div>
+    <div class="msub">Untuk koordinator: <strong>${ACC[ku].name}</strong></div>
+    <span class="flabel">Nama Lengkap Anggota (TR)</span><input type="text" id="ta-nm" placeholder="Nama lengkap..."/>
+    <span class="flabel">Catatan</span><textarea id="ta-cat" placeholder="Catatan kondisi (opsional)..." style="min-height:56px"></textarea>
+    <button class="btn btn-p" style="margin-top:20px" onclick="simpanAnggota('${ku}')">Simpan</button>
+    <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.simpanAnggota=(ku)=>{
+  const nm=document.getElementById('ta-nm').value.trim();
+  if(!nm){toast('Nama anggota wajib diisi');return;}
+  if(!DB.anggota[ku])DB.anggota[ku]=[];
+  DB.anggota[ku].push({id:Date.now(),nama:nm,catatan:document.getElementById('ta-cat').value,ck:[]});
+  saveDB();closeM();
+  if(CU.role==='admin')showKoordPanel(ku);else rKondisi();
+  toast(`✅ Anggota ditambahkan`);
+}
+window.editAnggota=(ku,id)=>{
+  const m=DB.anggota[ku].find(x=>x.id===id);if(!m)return;
+  closeM();
+  setTimeout(()=>{
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Edit Anggota</div>
+    <div class="msub">Koordinator: ${ACC[ku].name}</div>
+    <span class="flabel">Nama Lengkap TR</span><input type="text" id="ea-nm" value="${m.nama}"/>
+    <span class="flabel">Catatan</span><textarea id="ea-cat">${m.catatan||''}</textarea>
+    <button class="btn btn-p" style="margin-top:20px" onclick="updateAnggota('${ku}',${id})">Simpan Perubahan</button>
+    <button class="btn btn-o" onclick="closeM()">Batal</button>`);
+  },200);
+}
+window.updateAnggota=(ku,id)=>{
+  const m=DB.anggota[ku].find(x=>x.id===id);
+  m.nama=document.getElementById('ea-nm').value;
+  m.catatan=document.getElementById('ea-cat').value;
+  saveDB();closeM();
+  if(CU.role==='admin')showKoordPanel(ku);else rKondisi();
+  toast('✅ Data diperbarui');
+}
+window.hapusAnggota=(ku,id)=>{
+  DB.anggota[ku]=DB.anggota[ku].filter(x=>x.id!==id);
+  saveDB();closeM();
+  if(CU.role==='admin')showKoordPanel(ku);else rKondisi();
+  toast('Anggota dihapus');
+}
+
+/* ====================================================
+   CRUD CK (admin only — tahap hanya bisa diedit admin)
+   ==================================================== */
+window.formTambahCK=(ku,mid)=>{
+  const m=DB.anggota[ku].find(x=>x.id===mid);if(!m)return;
+  const today=new Date().toISOString().split('T')[0];
+  let tOpts=TAHAPAN.map(t=>`<option value="${t}">${t} — ${TAHAP_DESC[t]}</option>`).join('');
+  closeM();
+  setTimeout(()=>{
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Tambah Calon Kawan (CK)</div>
+    <div class="msub">Untuk anggota: <strong>${m.nama}</strong></div>
+    <span class="flabel">Nama CK</span><input type="text" id="ck-nm" placeholder="Nama calon kawan..."/>
+    <span class="flabel">Tahapan</span>
+    <select id="ck-th">${tOpts}</select>
+    <div id="tahap-desc" style="font-size:12px;color:#7A8A9C;margin-top:6px;font-weight:500;padding:8px 10px;background:#F7F9FC;border-radius:8px"></div>
+    <span class="flabel">Tanggal Kunjungan Terakhir</span><input type="date" id="ck-lv" value="${today}"/>
+    <button class="btn btn-p" style="margin-top:20px" onclick="simpanCK('${ku}',${mid})">Simpan CK</button>
+    <button class="btn btn-o" onclick="showKoordPanel('${ku}')">Batal</button>`);
+    const sel=document.getElementById('ck-th');
+    const desc=document.getElementById('tahap-desc');
+    function updateDesc(){desc.textContent=TAHAP_DESC[sel.value]||'';}
+    sel.addEventListener('change',updateDesc);updateDesc();
+  },200);
+}
+window.simpanCK=(ku,mid)=>{
+  const m=DB.anggota[ku].find(x=>x.id===mid);if(!m)return;
+  const nm=document.getElementById('ck-nm').value.trim();
+  if(!nm){toast('Nama CK wajib diisi');return;}
+  if(!m.ck)m.ck=[];
+  m.ck.push({id:Date.now(),nama:nm,tahap:document.getElementById('ck-th').value,lastVisit:document.getElementById('ck-lv').value});
+  saveDB();closeM();showKoordPanel(ku);toast('✅ CK ditambahkan');
+}
+window.editCK=(ku,mid,cid)=>{
+  const m=DB.anggota[ku].find(x=>x.id===mid);if(!m)return;
+  const c=m.ck.find(x=>x.id===cid);if(!c)return;
+  let tOpts=TAHAPAN.map(t=>`<option value="${t}" ${c.tahap===t?'selected':''}>${t} — ${TAHAP_DESC[t]}</option>`).join('');
+  closeM();
+  setTimeout(()=>{
+    modal(`<div class="mhdl"></div>
+    <div class="mtitle">Edit Calon Kawan</div>
+    <div class="msub">Anggota: <strong>${m.nama}</strong></div>
+    <span class="flabel">Nama CK</span><input type="text" id="eck-nm" value="${c.nama}"/>
+    <span class="flabel">Tahapan</span>
+    <select id="eck-th">${tOpts}</select>
+    <div id="etahap-desc" style="font-size:12px;color:#7A8A9C;margin-top:6px;font-weight:500;padding:8px 10px;background:#F7F9FC;border-radius:8px"></div>
+    <span class="flabel">Tanggal Kunjungan Terakhir</span><input type="date" id="eck-lv" value="${c.lastVisit||''}"/>
+    <button class="btn btn-p" style="margin-top:20px" onclick="updateCK('${ku}',${mid},${cid})">Simpan Perubahan</button>
+    <button class="btn btn-o" onclick="showKoordPanel('${ku}')">Batal</button>`);
+    const sel=document.getElementById('eck-th');
+    const desc=document.getElementById('etahap-desc');
+    function updateDesc(){desc.textContent=TAHAP_DESC[sel.value]||'';}
+    sel.addEventListener('change',updateDesc);updateDesc();
+  },200);
+}
+window.updateCK=(ku,mid,cid)=>{
+  const m=DB.anggota[ku].find(x=>x.id===mid);if(!m)return;
+  const c=m.ck.find(x=>x.id===cid);if(!c)return;
+  c.nama=document.getElementById('eck-nm').value;
+  c.tahap=document.getElementById('eck-th').value;
+  c.lastVisit=document.getElementById('eck-lv').value;
+  saveDB();closeM();showKoordPanel(ku);toast('✅ CK diperbarui');
+}
+window.hapusCK=(ku,mid,cid)=>{
+  const m=DB.anggota[ku].find(x=>x.id===mid);if(!m)return;
+  m.ck=m.ck.filter(x=>x.id!==cid);
+  saveDB();closeM();showKoordPanel(ku);toast('CK dihapus');
+}
+
+/* ====================================================
+   UTILS
+   ==================================================== */
+function modal(html){
+  const r=document.getElementById('mr');
+  r.style.display='block';
+  r.innerHTML=`<div class="ov" onclick="ovClose(event)"><div class="mbox">${html}</div></div>`;
+}
+window.ovClose=(e)=>{if(e.target.classList.contains('ov'))closeM();}
+window.closeM=()=>{const r=document.getElementById('mr');r.style.display='none';r.innerHTML='';}
+function toast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:rgba(15,25,35,.9);color:#fff;padding:11px 20px;border-radius:22px;font-size:13px;z-index:999;pointer-events:none;white-space:nowrap;max-width:88vw;text-align:center;font-family:var(--font);font-weight:700';
+  t.textContent=msg;document.body.appendChild(t);
+  t.animate([{opacity:0,transform:'translateX(-50%) translateY(6px)'},{opacity:1,transform:'translateX(-50%) translateY(0)'}],{duration:180,fill:'forwards'});
+  setTimeout(()=>t.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'}).onfinish=()=>t.remove(),2200);
+}
+window.kirimWA=(text)=>{window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');}
+
+/* ====================================================
+   GENERATE LAPORAN JPEG DAN KIRIM KE WHATSAPP
+   ==================================================== */
+window.kirimWAGambar=(id)=>{
+  /* Cari data - bisa kunjungan atau rakor */
+  const k=DB.kunjungan.find(x=>x.id===id);
+  const r=k?null:DB.rakor.find(x=>x.id===id);
+  const data=k||r;
+  if(!data)return;
+
+  closeM();
+  setTimeout(()=>{
+    const W=1080,H=1920,PAD=60;
+    const canvas=document.createElement('canvas');
+    canvas.width=W;canvas.height=H;
+    const ctx=canvas.getContext('2d');
+
+    /* ===== HELPERS ===== */
+    function roundRect(ctx,x,y,w,h,r){
+      ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+      ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+      ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+    }
+    function wrapText(ctx,text,x,y,maxW,lh){
+      if(!text)return y;
+      const words=text.split(' ');let line='';
+      for(let i=0;i<words.length;i++){
+        const test=line+words[i]+' ';
+        if(ctx.measureText(test).width>maxW&&i>0){ctx.fillText(line.trim(),x,y);y+=lh;line=words[i]+' ';}
+        else line=test;
+      }
+      if(line.trim())ctx.fillText(line.trim(),x,y);
+      return y+lh;
+    }
+
+    /* ===== BACKGROUND PUTIH ===== */
+    ctx.fillStyle='#F0F4F8';
+    ctx.fillRect(0,0,W,H);
+
+    /* ===== HEADER BIRU ===== */
+    const headerH=320;
+    const headerGrad=ctx.createLinearGradient(0,0,W,headerH);
+    headerGrad.addColorStop(0,'#1565C0');
+    headerGrad.addColorStop(1,'#0D47A1');
+    ctx.fillStyle=headerGrad;
+    ctx.fillRect(0,0,W,headerH);
+
+    /* Dekorasi header */
+    ctx.save();
+    ctx.globalAlpha=0.08;
+    ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(W-60,60,200,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(W-120,headerH+40,160,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(80,headerH-40,120,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+
+    /* Logo circle */
+    ctx.save();
+    ctx.fillStyle='rgba(255,255,255,0.15)';
+    ctx.beginPath();ctx.arc(W/2,100,54,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.25)';
+    ctx.beginPath();ctx.arc(W/2,100,42,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.font='bold 44px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';
+    ctx.fillText('🌿',W/2,117);
+
+    /* Judul App */
+    ctx.font='bold 44px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';
+    ctx.fillText('Tim Berjuang',W/2,192);
+    ctx.font='500 28px sans-serif';ctx.fillStyle='rgba(255,255,255,0.75)';
+    ctx.fillText('Sistem Koordinasi Tim',W/2,232);
+
+    /* Tipe laporan */
+    const isKunj=!!k;
+    const reportType=isKunj?'LAPORAN KUNJUNGAN':'NOTULEN RAPAT KOORDINASI';
+    ctx.font='bold 30px sans-serif';ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.fillText(reportType,W/2,282);
+
+    /* ===== CARD PUTIH UTAMA ===== */
+    const cardX=PAD,cardY=headerH-30,cardW=W-2*PAD;
+    ctx.fillStyle='#fff';
+    roundRect(ctx,cardX,cardY,cardW,H-cardY-PAD,24);ctx.fill();
+    /* Shadow */
+    ctx.save();
+    ctx.shadowColor='rgba(0,0,0,0.1)';ctx.shadowBlur=20;ctx.shadowOffsetY=4;
+    ctx.fillStyle='#fff';
+    roundRect(ctx,cardX,cardY,cardW,H-cardY-PAD,24);ctx.fill();
+    ctx.restore();
+
+    /* Garis dekorasi atas card */
+    ctx.fillStyle='#1565C0';
+    roundRect(ctx,cardX,cardY,cardW,8,4);ctx.fill();
+
+    /* ===== BUILD DATA ROWS ===== */
+    let rows=[];
+    const dateStr=(tgl)=>new Date(tgl).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+    if(k){
+      const kn=ACC[k.koordUser]?ACC[k.koordUser].name:'—';
+      const isMulti=k.ckIds&&k.ckIds.length>1;
+      rows.push({type:'info',label:'Koordinator',value:kn});
+      if(k.anggotaNama)rows.push({type:'info',label:'Anggota TR',value:k.anggotaNama});
+      rows.push({type:'info',label:'Tanggal',value:dateStr(k.tanggal)});
+      rows.push({type:'info',label:'Tempat',value:k.tempat||'—'});
+      rows.push({type:'info',label:'Waktu',value:(k.waktu||'—')+' WIB'});
+      rows.push({type:'sep'});
+      if(isMulti){
+        rows.push({type:'section',text:'Kehadiran CK'});
+        k.ckIds.forEach((cid,i)=>{
+          const nm=k.ckNames[i];
+          const hadir=k.kehadiran&&k.kehadiran[cid]!==false&&k.kehadiran[cid]!==undefined;
+          rows.push({type:'info',label:nm,value:hadir?'✓ Hadir':'✗ Tidak Hadir',ok:hadir});
+        });
+      }else{
+        const ckHadir=k.kehadiran&&k.kehadiran.ck!==false&&k.kehadiran.ck!==null&&k.kehadiran.ck!==undefined;
+        rows.push({type:'info',label:k.ckName,value:ckHadir?'✓ Hadir':'✗ Tidak Hadir',ok:ckHadir});
+      }
+      rows.push({type:'sep'});
+      if(k.dibahas){
+        rows.push({type:'section',text:'Yang Dibahas'});
+        rows.push({type:'body',text:k.dibahas});
+      }
+      if(k.topikTambahan){
+        rows.push({type:'section',text:'Topik Tambahan'});
+        rows.push({type:'body',text:k.topikTambahan});
+      }
+    }else{
+      /* RAKOR */
+      const pembuat=ACC[r.pembuatUser]?ACC[r.pembuatUser].name:'—';
+      const hadirKoord=KS.filter(ku=>r.kehadiran[ku]);
+      const tidakHadirKoord=KS.filter(ku=>!r.kehadiran[ku]);
+      rows.push({type:'info',label:'Tanggal',value:dateStr(r.tanggal)});
+      rows.push({type:'info',label:'Tempat',value:r.tempat||'—'});
+      rows.push({type:'info',label:'Jam',value:(r.jam||'—')+' WIB'});
+      rows.push({type:'sep'});
+      /* Kehadiran koordinator */
+      rows.push({type:'section',text:`Koordinator — ${hadirKoord.length}/${KS.length} Hadir`});
+      hadirKoord.forEach(ku=>rows.push({type:'info',label:ACC[ku]?ACC[ku].name:'—',value:'✓ Hadir',ok:true}));
+      tidakHadirKoord.forEach(ku=>rows.push({type:'info',label:ACC[ku]?ACC[ku].name:'—',value:'✗ Tidak Hadir',ok:false}));
+      /* Kehadiran anggota per koordinator */
+      let angSection=[];
+      KS.forEach(ku=>{
+        (DB.anggota[ku]||[]).forEach(m=>{
+          const hadir=r.kehadiran&&r.kehadiran[`anggota_${m.id}`];
+          angSection.push({nama:m.nama,hadir,koord:ACC[ku]?ACC[ku].name:'—'});
+        });
+      });
+      if(angSection.length){
+        rows.push({type:'sep'});
+        const hadirAng=angSection.filter(a=>a.hadir).length;
+        rows.push({type:'section',text:`Kehadiran Anggota — ${hadirAng}/${angSection.length} Hadir`});
+        angSection.forEach(a=>rows.push({type:'info',label:a.nama,value:a.hadir?'✓ Hadir':'✗ Tidak Hadir',ok:a.hadir}));
+      }
+      if(r.topik){
+        rows.push({type:'sep'});
+        rows.push({type:'section',text:'Topik Dibahas'});
+        rows.push({type:'body',text:r.topik});
+      }
+    }
+
+    /* ===== RENDER ROWS ===== */
+    const CX=cardX+40,CW=cardW-80;
+    let cy=cardY+60;
+    const rowH=80,secH=64,bodyLH=42,sepH=36;
+
+    rows.forEach(row=>{
+      if(cy>H-PAD-120)return;
+      if(row.type==='info'){
+        /* Label kiri abu-abu */
+        ctx.font='500 26px sans-serif';ctx.fillStyle='#6B7C93';ctx.textAlign='left';
+        ctx.fillText(row.label,CX,cy+36);
+        /* Value kanan */
+        ctx.textAlign='right';
+        if(row.ok===true){ctx.fillStyle='#1B7A4A';ctx.font='700 26px sans-serif';}
+        else if(row.ok===false){ctx.fillStyle='#C0392B';ctx.font='700 26px sans-serif';}
+        else{ctx.fillStyle='#1A2332';ctx.font='600 26px sans-serif';}
+        const maxValW=CW*0.55;
+        let val=row.value||'—';
+        while(ctx.measureText(val).width>maxValW&&val.length>6)val=val.slice(0,-1)+'…';
+        ctx.fillText(val,CX+CW,cy+36);
+        /* separator line */
+        ctx.strokeStyle='rgba(0,0,0,0.06)';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(CX,cy+rowH-8);ctx.lineTo(CX+CW,cy+rowH-8);ctx.stroke();
+        cy+=rowH;
+      }else if(row.type==='section'){
+        ctx.font='700 24px sans-serif';ctx.fillStyle='#1565C0';ctx.textAlign='left';
+        /* Accent bar */
+        ctx.fillStyle='#1565C0';
+        ctx.fillRect(CX,cy+8,5,28);
+        ctx.font='700 24px sans-serif';ctx.fillStyle='#1565C0';
+        ctx.fillText(row.text.toUpperCase(),CX+16,cy+30);
+        cy+=secH;
+      }else if(row.type==='sep'){
+        ctx.strokeStyle='rgba(21,101,192,0.15)';ctx.lineWidth=2;
+        ctx.setLineDash([8,6]);
+        ctx.beginPath();ctx.moveTo(CX,cy+sepH/2);ctx.lineTo(CX+CW,cy+sepH/2);ctx.stroke();
+        ctx.setLineDash([]);
+        cy+=sepH;
+      }else if(row.type==='body'){
+        ctx.font='500 26px sans-serif';ctx.fillStyle='#3D4B5C';ctx.textAlign='left';
+        const newY=wrapText(ctx,row.text,CX,cy+28,CW,bodyLH);
+        cy=newY+12;
+      }
+    });
+
+    /* ===== FOOTER ===== */
+    const footerY=H-PAD-20;
+    /* Footer line */
+    ctx.strokeStyle='rgba(21,101,192,0.15)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(cardX+40,footerY-50);ctx.lineTo(cardX+cardW-40,footerY-50);ctx.stroke();
+    /* Footer text */
+    ctx.font='500 24px sans-serif';ctx.fillStyle='#9BAAB8';ctx.textAlign='center';
+    ctx.fillText('Tim Berjuang · '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W/2,footerY-16);
+    ctx.font='700 22px sans-serif';ctx.fillStyle='#1565C0';
+    ctx.fillText('#TimBerjuang',W/2,footerY+14);
+
+    /* ===== EXPORT ===== */
+    canvas.toBlob(async blob=>{
+      if(!blob){toast('Gagal generate gambar');return;}
+      if(navigator.share&&navigator.canShare){
+        try{
+          const file=new File([blob],'laporan-tim-berjuang.jpg',{type:'image/jpeg'});
+          if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Laporan Tim Berjuang'});return;}
+        }catch(e){}
+      }
+      const url=URL.createObjectURL(blob);
+      modal(`<div class="mhdl"></div>
+      <div class="mtitle">Laporan Siap Dikirim</div>
+      <div class="msub">Tekan lama pada gambar untuk menyimpan, lalu kirim ke grup WA</div>
+      <img src="${url}" style="width:100%;border-radius:12px;margin:14px 0;border:.5px solid rgba(0,0,0,.1)"/>
+      <div style="background:#FFF3E0;border-radius:12px;padding:12px;margin-bottom:14px;font-size:13px;color:#E65100;font-weight:600;line-height:1.7">
+        📸 Jangan lupa juga kirim foto dokumentasi kegiatannya ya!
+      </div>
+      <button class="btn btn-wa" onclick="downloadLaporan('${url}')">⬇️ Unduh Gambar</button>
+      <button class="btn btn-o" style="margin-top:8px" onclick="closeM()">Tutup</button>`);
+    },'image/jpeg',0.95);
+  },300);
+}
+
+window.downloadLaporan=(url)=>{
+  const a=document.createElement('a');
+  a.href=url;a.download='laporan-tim-berjuang.jpg';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  toast('✅ Gambar diunduh!');
+}
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+
+/* ====================================================
+   AUTO-SAVE ke localStorage saat app di-minimize / ditutup
+   ==================================================== */
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){
+    try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){}
+  }
+});
+window.addEventListener('pagehide',()=>{
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){}
+});
+window.addEventListener('beforeunload',()=>{
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){}
+});
+</script>
+</body>
+</html>
